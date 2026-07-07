@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Compendium — A Memory & Working System for Claude</title>
+<style>
+  :root {
+    --bg: #f7f2e9;
+    --bg-soft: #f1eadc;
+    --surface: #fffdf8;
+    --surface-2: #f2ead9;
+    --ink: #2c2620;
+    --ink-soft: #5c5347;
+    --ink-faint: #8a7f70;
+    --line: #e3d8c4;
+    --line-strong: #d6c8ae;
+    --clay: #b4553a;
+    --clay-soft: #c8785e;
+    --clay-wash: #f3e2d8;
+    --shadow: 0 1px 2px rgba(60,45,30,.05), 0 8px 28px rgba(60,45,30,.06);
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+  }
+  :root[data-theme="dark"] {
+    --bg: #16120e;
+    --bg-soft: #1b1611;
+    --surface: #201a14;
+    --surface-2: #262019;
+    --ink: #ece3d5;
+    --ink-soft: #b8ac9a;
+    --ink-faint: #8b8071;
+    --line: #322a20;
+    --line-strong: #43392c;
+    --clay: #d98a68;
+    --clay-soft: #e0a184;
+    --clay-wash: #2c211a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 18px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    transition: background .35s ease, color .35s ease;
+  }
+  a { color: var(--clay); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+  a:visited { color: var(--clay); }
+  a:hover { color: var(--clay-soft); }
+  code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--clay); }
+
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---- top bar ---- */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; }
+  .brand { font-family: var(--mono); font-size: 13px; letter-spacing: .04em; color: var(--ink-soft); text-transform: uppercase; }
+  .brand b { color: var(--clay); font-weight: 600; }
+  .toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface); color: var(--ink-soft);
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    padding: 6px 13px; font-size: 13px; cursor: pointer; font-family: var(--sans);
+    transition: all .2s ease;
+  }
+  .toggle:hover { border-color: var(--clay); color: var(--clay); }
+  .toggle svg { width: 15px; height: 15px; }
+
+  /* ---- hero ---- */
+  header.hero { padding: 78px 0 34px; }
+  .eyebrow { font-family: var(--mono); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--clay); margin-bottom: 20px; }
+  h1 { font-size: 52px; line-height: 1.08; margin: 0 0 18px; letter-spacing: -.02em; font-weight: 680; }
+  .lede { font-size: 21px; line-height: 1.55; color: var(--ink-soft); max-width: 40em; margin: 0; }
+  .lede em { color: var(--ink); font-style: italic; }
+
+  section { padding: 30px 0; }
+  section > .wrap { max-width: 760px; }
+  h2 { font-size: 30px; line-height: 1.2; margin: 18px 0 6px; letter-spacing: -.015em; font-weight: 640; }
+  h2 .num { font-family: var(--mono); font-size: 15px; color: var(--clay); vertical-align: middle; margin-right: 12px; font-weight: 500; }
+  h3 { font-size: 20px; margin: 28px 0 4px; font-weight: 620; }
+  p { margin: 14px 0; }
+  .muted { color: var(--ink-soft); }
+  strong { font-weight: 640; color: var(--ink); }
+
+  .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--line-strong), transparent); border: 0; margin: 8px 0; }
+
+  /* ---- callout ---- */
+  .callout {
+    background: var(--clay-wash);
+    border: 1px solid color-mix(in srgb, var(--clay) 22%, var(--line));
+    border-left: 3px solid var(--clay);
+    border-radius: 12px; padding: 18px 22px; margin: 26px 0;
+  }
+  .callout .k { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--clay); display: block; margin-bottom: 6px; }
+  .callout p { margin: 4px 0 0; font-size: 18px; }
+
+  /* ---- generic card ---- */
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 22px 24px; box-shadow: var(--shadow); margin: 22px 0;
+  }
+
+  /* ---- problem vs fix ---- */
+  .split { display: grid; grid-template-columns: 1fr 44px 1fr; align-items: center; gap: 0; margin: 30px 0; }
+  .split .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); }
+  .split .panel.problem { border-color: var(--line-strong); }
+  .split .panel.fix { border-color: color-mix(in srgb, var(--clay) 35%, var(--line)); }
+  .split .head { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 12px; }
+  .split .panel.fix .head { color: var(--clay); }
+  .split .arrow { display: flex; align-items: center; justify-content: center; color: var(--clay); font-size: 24px; }
+  .line-item { font-size: 14.5px; color: var(--ink-soft); padding: 4px 0; display: flex; align-items: baseline; gap: 9px; }
+  .line-item .dot { color: var(--ink-faint); font-family: var(--mono); font-size: 12px; }
+  .fix .line-item .dot { color: var(--clay); }
+  .split .foot { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-strong); font-size: 13px; color: var(--ink-faint); font-style: italic; }
+
+  /* ---- file tree ---- */
+  .tree {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--shadow); padding: 22px 24px; margin: 24px 0;
+    font-family: var(--mono); font-size: 13.5px; line-height: 1.7; color: var(--ink-soft);
+    overflow-x: auto; white-space: pre; tab-size: 2;
+  }
+  .tree .root { color: var(--clay); font-weight: 600; }
+  .tree .fname { color: var(--ink); }
+  .tree .cmt { color: var(--ink-faint); }
+  .tree .ws { color: var(--clay-soft); font-weight: 600; }
+
+  /* ---- triage / three-memory cards ---- */
+  .triple { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 26px 0; }
+  .mcard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); position: relative; }
+  .mcard .tag { font-family: var(--mono); font-size: 12px; color: var(--clay); letter-spacing: .04em; }
+  .mcard h4 { margin: 8px 0 2px; font-size: 16px; font-family: var(--mono); font-weight: 600; }
+  .mcard .role { font-size: 13px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+  .mcard p { font-size: 14.5px; margin: 8px 0 0; color: var(--ink-soft); line-height: 1.6; }
+  .mcard .ex { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-strong); font-size: 13px; color: var(--ink-faint); font-style: italic; }
+
+  /* ---- flow strip ---- */
+  .flow { display: grid; grid-template-columns: 1fr; gap: 0; margin: 26px 0; }
+  .flow .step { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; box-shadow: var(--shadow); }
+  .flow .step .lab { font-family: var(--mono); font-size: 12px; color: var(--clay); text-transform: uppercase; letter-spacing: .05em; }
+  .flow .step p { margin: 3px 0 0; font-size: 15px; }
+  .flow .conn { text-align: center; color: var(--clay); font-size: 18px; line-height: 1; padding: 5px 0; }
+
+  /* ---- audit block ---- */
+  .audit { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; margin: 24px 0; }
+  .audit .bar { background: var(--surface-2); border-bottom: 1px solid var(--line); padding: 13px 22px; font-family: var(--mono); font-size: 13px; letter-spacing: .04em; color: var(--ink-soft); text-transform: uppercase; }
+  .audit ol { margin: 0; padding: 8px 0; list-style: none; counter-reset: pass; }
+  .audit li { display: flex; gap: 16px; align-items: flex-start; padding: 12px 22px; border-bottom: 1px solid var(--line); }
+  .audit li:last-child { border-bottom: 0; }
+  .audit .n { counter-increment: pass; }
+  .audit .n::before { content: counter(pass); display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--clay-wash); color: var(--clay); font-family: var(--mono); font-size: 13px; font-weight: 600; border: 1px solid color-mix(in srgb, var(--clay) 30%, var(--line)); }
+  .audit .txt b { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+  .audit .txt span { display: block; font-size: 14.5px; color: var(--ink-soft); margin-top: 2px; }
+  .audit .result { padding: 14px 22px; background: var(--clay-wash); font-size: 14.5px; color: var(--ink-soft); }
+  .audit .result b { color: var(--clay); font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+
+  /* ---- on-ramps ---- */
+  .ramps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 26px 0; }
+  .ramp { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); }
+  .ramp .rn { font-family: var(--mono); font-size: 12px; color: var(--clay); letter-spacing: .05em; }
+  .ramp h4 { margin: 6px 0 8px; font-size: 17px; font-weight: 640; }
+  .ramp p { font-size: 14.5px; color: var(--ink-soft); margin: 0; line-height: 1.6; }
+
+  /* ---- payoff chart ---- */
+  .chartwrap { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 24px; margin: 26px 0; }
+  .chartwrap svg { width: 100%; height: auto; display: block; }
+  .pf-axis { stroke: var(--line-strong); stroke-width: 1.5; }
+  .pf-line { stroke: var(--clay); stroke-width: 3; fill: none; stroke-linecap: round; }
+  .pf-fill { fill: url(#fillg); stroke: none; }
+  .pf-dot { fill: var(--clay); }
+  .pf-stop-a { stop-color: var(--clay); stop-opacity: .20; }
+  .pf-stop-b { stop-color: var(--clay); stop-opacity: 0; }
+  .pf-lab { fill: var(--ink-soft); font-family: var(--sans); font-size: 12.5px; }
+  .pf-sub { fill: var(--ink-faint); font-family: var(--sans); font-size: 11.5px; }
+  .pf-mono { fill: var(--ink-faint); font-family: var(--mono); font-size: 12px; }
+
+  /* ---- paste box ---- */
+  .paste { background: var(--surface-2); border: 1px solid var(--line-strong); border-left: 3px solid var(--clay); border-radius: 12px; padding: 16px 20px; margin: 22px 0; font-family: var(--mono); font-size: 15px; color: var(--ink); line-height: 1.55; }
+
+  /* ---- obsidian "two doors" strip ---- */
+  .doors { display: grid; grid-template-columns: 1fr 30px 1fr 30px 1fr; align-items: stretch; margin: 26px 0; }
+  .doors .door { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); text-align: center; display: flex; flex-direction: column; justify-content: center; }
+  .doors .door.mid { border-color: color-mix(in srgb, var(--clay) 32%, var(--line)); background: var(--clay-wash); }
+  .doors .door .di { font-family: var(--mono); font-size: 11.5px; color: var(--clay); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .doors .door b { font-size: 15px; }
+  .doors .door p { font-size: 13.5px; margin: 6px 0 0; color: var(--ink-soft); line-height: 1.5; }
+  .doors .a { display: flex; align-items: center; justify-content: center; color: var(--clay); font-size: 20px; }
+
+  /* ---- collapsible prompt ---- */
+  details.prompt { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin: 16px 0; box-shadow: var(--shadow); overflow: hidden; }
+  details.prompt > summary { cursor: pointer; padding: 15px 20px; font-weight: 620; font-size: 15px; list-style: none; display: flex; align-items: center; gap: 11px; color: var(--ink); }
+  details.prompt > summary::-webkit-details-marker { display: none; }
+  details.prompt > summary::before { content: "▸"; color: var(--clay); font-size: 13px; transition: transform .2s ease; }
+  details.prompt[open] > summary::before { transform: rotate(90deg); }
+  details.prompt > summary .sub { font-weight: 400; font-size: 13px; color: var(--ink-faint); margin-left: auto; }
+  details.prompt .pbody { padding: 0 20px 18px; }
+  details.prompt pre { background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 15px 17px; font-family: var(--mono); font-size: 12.5px; line-height: 1.62; color: var(--ink); overflow-x: auto; white-space: pre-wrap; margin: 0 0 4px; }
+  .prompt-tag { display: inline-block; font-family: var(--mono); font-size: 11.5px; color: var(--clay); text-transform: uppercase; letter-spacing: .05em; margin: 12px 0 4px; }
+
+  /* ---- starter kit card ---- */
+  .kit { background: var(--surface); border: 1px solid color-mix(in srgb, var(--clay) 22%, var(--line)); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; margin: 24px 0; }
+  .kit .kbar { background: var(--clay-wash); border-bottom: 1px solid var(--line); padding: 13px 22px; font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--clay); }
+  .kit .krow { display: flex; gap: 14px; align-items: baseline; padding: 13px 22px; border-bottom: 1px solid var(--line); }
+  .kit .krow:last-child { border-bottom: 0; }
+  .kit .kf { font-family: var(--mono); font-size: 13.5px; color: var(--clay); min-width: 148px; }
+  .kit .kd { font-size: 14.5px; color: var(--ink-soft); }
+
+  /* ---- resource links ---- */
+  .reslist { display: grid; gap: 10px; margin: 22px 0; }
+  .reslink { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 13px 17px; box-shadow: var(--shadow); text-decoration: none; transition: border-color .2s ease; }
+  .reslink:hover { border-color: var(--clay); }
+  .reslink b { display: block; color: var(--clay); font-size: 15px; text-decoration: underline; text-underline-offset: 2px; }
+  .reslink span { display: block; color: var(--ink-soft); font-size: 13.5px; margin-top: 2px; }
+
+  /* ---- themed bullets ---- */
+  .blist { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 9px; }
+  .blist li { position: relative; padding-left: 25px; font-size: 17px; line-height: 1.55; color: var(--ink); }
+  .blist li::before { content: ""; position: absolute; left: 5px; top: 10px; width: 7px; height: 7px; border-radius: 2px; background: var(--clay); transform: rotate(45deg); }
+  .blist.sm li { font-size: 15.5px; line-height: 1.5; }
+  .blist li em { color: var(--ink-soft); font-style: italic; }
+
+  /* ---- compact tiles (mini comparison diagram) ---- */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .tile .mk { float: right; font-family: var(--mono); font-weight: 700; font-size: 15px; }
+  .tile .ti { font-size: 15px; font-weight: 640; }
+  .tile .td { font-size: 13px; color: var(--ink-soft); margin-top: 4px; line-height: 1.45; }
+  .tile.yes { border-color: color-mix(in srgb, var(--clay) 32%, var(--line)); }
+  .tile.yes .mk { color: var(--clay); }
+  .tile.no { opacity: .7; }
+  .tile.no .mk { color: var(--ink-faint); }
+
+  /* ---- essentials banner (section 00) ---- */
+  .essentials { background: var(--surface); border: 2px solid color-mix(in srgb, var(--clay) 40%, var(--line)); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; margin: 0 0 6px; }
+  .essentials .ebar { background: var(--clay-wash); border-bottom: 1px solid color-mix(in srgb, var(--clay) 26%, var(--line)); padding: 12px 24px; font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--clay); }
+  .essentials .erow { display: flex; gap: 16px; align-items: flex-start; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+  .essentials .erow:last-child { border-bottom: 0; }
+  .essentials .enum { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--clay); color: var(--bg); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 700; font-size: 15px; }
+  .essentials .etext b { font-size: 17px; }
+  .essentials .etext p { margin: 3px 0 0; font-size: 14.5px; color: var(--ink-soft); line-height: 1.5; }
+
+  /* ---- side-by-side comparison ---- */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  .compare .col { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .compare .col.you { border-color: color-mix(in srgb, var(--clay) 34%, var(--line)); }
+  .compare .col .ct { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); display: block; margin-bottom: 4px; }
+  .compare .col.you .ct { color: var(--clay); }
+  .compare .col h4 { margin: 0 0 12px; font-size: 16px; }
+  .compare ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .compare li { position: relative; padding-left: 20px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+  .compare li::before { content: "–"; position: absolute; left: 5px; color: var(--ink-faint); }
+  .compare .col.you li::before { content: "▸"; color: var(--clay); font-size: 11px; top: 2px; }
+
+  /* ---- attach-file box ---- */
+  .attachbox { background: var(--surface); border: 1px solid color-mix(in srgb, var(--clay) 22%, var(--line)); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; margin: 26px 0; }
+  .attachbox .abar { background: var(--clay-wash); border-bottom: 1px solid var(--line); padding: 13px 22px; font-weight: 640; font-size: 16px; color: var(--ink); }
+  .attachbox .abar .q { font-family: var(--mono); color: var(--clay); font-size: 13px; margin-right: 8px; }
+  .attachbox .abody { padding: 6px 22px 18px; }
+
+  /* ---- spotlight (importance) ---- */
+  .spotlight { background: var(--clay-wash); border: 1px solid color-mix(in srgb, var(--clay) 34%, var(--line)); border-left: 4px solid var(--clay); border-radius: 12px; padding: 18px 22px; margin: 18px 0 26px; }
+  .spotlight .st { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--clay); display: block; margin-bottom: 7px; }
+  .spotlight p { margin: 0; font-size: 18px; line-height: 1.55; }
+  .chip { display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--clay); background: var(--clay-wash); border: 1px solid color-mix(in srgb, var(--clay) 30%, var(--line)); border-radius: 999px; padding: 3px 11px; margin-left: 12px; vertical-align: middle; font-weight: 600; }
+
+  /* ---- skill embed ---- */
+  details.skill { background: var(--surface); border: 1px solid color-mix(in srgb, var(--clay) 26%, var(--line)); border-radius: 12px; margin: 16px 0; box-shadow: var(--shadow); overflow: hidden; }
+  details.skill > summary { cursor: pointer; padding: 15px 20px; font-weight: 640; font-size: 15.5px; list-style: none; display: flex; align-items: center; gap: 11px; color: var(--ink); background: var(--surface-2); }
+  details.skill > summary::-webkit-details-marker { display: none; }
+  details.skill > summary::before { content: "▸"; color: var(--clay); font-size: 13px; transition: transform .2s ease; }
+  details.skill[open] > summary::before { transform: rotate(90deg); }
+  details.skill > summary .sub { font-weight: 400; font-size: 13px; color: var(--ink-faint); margin-left: auto; }
+  details.skill .sbody { padding: 14px 18px 18px; }
+  details.skill pre { background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 16px 18px; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--ink); overflow-x: auto; white-space: pre; max-height: 460px; overflow-y: auto; margin: 0; }
+
+  footer { padding: 40px 0 70px; border-top: 1px solid var(--line); margin-top: 30px; }
+  footer p { font-size: 14px; color: var(--ink-faint); line-height: 1.65; }
+
+  @media (max-width: 720px) {
+    body { font-size: 17px; }
+    h1 { font-size: 38px; }
+    h2 { font-size: 25px; }
+    .lede { font-size: 19px; }
+    .triple, .ramps { grid-template-columns: 1fr; }
+    .split { grid-template-columns: 1fr; }
+    .split .arrow { transform: rotate(90deg); padding: 6px 0; }
+    .doors { grid-template-columns: 1fr; }
+    .doors .a { transform: rotate(90deg); padding: 4px 0; }
+    .kit .krow { flex-direction: column; gap: 3px; }
+    .kit .kf { min-width: 0; }
+    .tiles { grid-template-columns: 1fr; }
+    .compare { grid-template-columns: 1fr; }
+  }
+
+  /* ---- full-text appendix ---- */
+  .copydoc { border: 1px solid color-mix(in srgb, var(--clay) 26%, var(--line)); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; margin: 22px 0; background: var(--surface); }
+  .copybar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); padding: 11px 16px; }
+  .copybar .cf { font-family: var(--mono); font-size: 13px; color: var(--ink-soft); }
+  .copybtn { font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--bg); background: var(--clay); border: 0; border-radius: 8px; padding: 7px 15px; cursor: pointer; transition: opacity .2s ease; }
+  .copybtn:hover { opacity: .88; }
+  .copybtn.done { background: var(--ink-soft); }
+  #fulldoc { margin: 0; max-height: 480px; overflow: auto; padding: 16px 18px; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--ink); white-space: pre; background: var(--surface); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">The&nbsp;<b>Compendium</b></div>
+    <button class="toggle" id="themeBtn" aria-label="Toggle theme">
+      <svg id="tIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span id="tLabel">Light</span>
+    </button>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Onboarding Guide</div>
+    <h1>The Compendium</h1>
+    <p class="lede">A memory and working system for Claude — a way to give it a long memory and a tidy place to work, so the knowledge you build together <em>compounds</em> instead of evaporating into old chat threads.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="essentials">
+      <div class="ebar">Read this first — the three things that matter most</div>
+      <div class="erow">
+        <div class="enum">1</div>
+        <div class="etext"><b>The Compendium — a memory system made of plain files.</b><p>Claude reads them at the start of every session and writes back as you work, so your knowledge compounds and nothing gets re-explained.</p></div>
+      </div>
+      <div class="erow">
+        <div class="enum">2</div>
+        <div class="etext"><b>Use it in Claude Cowork (desktop app) or Claude Code (terminal).</b><p>These are the Claude tools that can see your files. Plain Claude chat can't — so that's where this lives.</p></div>
+      </div>
+      <div class="erow">
+        <div class="enum">3</div>
+        <div class="etext"><b>End every session with the audit.</b><p>Say "audit this session" — or type <code>/session-audit</code> — and Claude saves what you taught it that day. This one habit is what makes everything else stick.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">01</span>What this is, in 30 seconds</h2>
+    <p>Claude is brilliant inside a single conversation — and forgets almost all of it the moment you start a new one. <strong>The Compendium fixes that.</strong></p>
+    <ul class="blist">
+      <li>It's a small set of plain-text files on your computer.</li>
+      <li>Claude <strong>reads them at the start of every session</strong> and writes back to them as you work.</li>
+      <li>Your preferences, the facts about your world, and the knowledge you build together all live there.</li>
+      <li>So the next conversation <strong>starts where the last one left off</strong>.</li>
+    </ul>
+    <p class="muted">You don't need to be technical. You talk to Claude normally — the Compendium is just the notebook it keeps on your behalf, organized so it can always find the right page.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">02</span>Start here if this is new to you</h2>
+    <p>Before the system makes sense, three quick pieces of grounding.</p>
+
+    <h3>Where you'll use it</h3>
+    <p>Use the Compendium in a Claude tool that can see files on your computer:</p>
+    <div class="tiles">
+      <div class="tile yes"><span class="mk">✓</span><div class="ti">Claude Cowork</div><div class="td">The desktop app — the friendly one. Best if you don't write code.</div></div>
+      <div class="tile yes"><span class="mk">✓</span><div class="ti">Claude Code</div><div class="td">The terminal version. Best if you're a developer.</div></div>
+      <div class="tile no"><span class="mk">✕</span><div class="ti">Claude chat</div><div class="td">Can't reach your files, so it can't keep this memory.</div></div>
+    </div>
+
+    <h3>How is this different from a Claude Project?</h3>
+    <p>Fair question — Projects (in Claude chat and Cowork) also hold files and instructions. The difference is <strong>who maintains it</strong>, and whether it grows on its own.</p>
+    <div class="compare">
+      <div class="col">
+        <span class="ct">A Claude Project</span>
+        <h4>A container you curate</h4>
+        <ul>
+          <li>Lives inside the Claude app.</li>
+          <li>You upload files; Claude reads them as reference.</li>
+          <li>One shared bucket of knowledge, plus one set of instructions.</li>
+          <li>You keep it current by hand.</li>
+        </ul>
+      </div>
+      <div class="col you">
+        <span class="ct">The Compendium</span>
+        <h4>A workspace Claude maintains with you</h4>
+        <ul>
+          <li>Plain files on <strong>your</strong> computer that you own.</li>
+          <li>Claude reads <strong>and writes</strong> them — it files new pages itself.</li>
+          <li>Structured into rules / facts / knowledge, routed across workstations.</li>
+          <li>Compounds on its own, every session (with your yes).</li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted">In one line: a Project is a folder Claude <em>reads from</em>; the Compendium is a workspace Claude <em>reads from and writes back to</em>. They're not mutually exclusive — keep using Projects for quick chats; the Compendium is the durable, portable layer for work where Claude touches your files. (Claude's built-in <em>memory</em> is different again: a handy auto-summary of your recent chats, not a structured, source-cited library you own.)</p>
+
+    <h3>What a "folder with files" is doing here</h3>
+    <ul class="blist">
+      <li>Everything is <strong>plain text</strong> — the kind of file you'd open in any notes app.</li>
+      <li>No database, no app to install, nothing to log into.</li>
+      <li>Plain text is readable by you and by Claude, easy to back up, and will still open in ten years.</li>
+      <li>The cleverness isn't the technology — it's <em>what goes where</em>.</li>
+    </ul>
+
+    <h3>The one problem it solves</h3>
+    <ul class="blist">
+      <li>Everything you teach Claude today — your email style, who your teammates are, last Tuesday's decision — lives inside one chat and <strong>dies with it</strong>.</li>
+      <li>So you re-explain yourself, over and over.</li>
+      <li>The Compendium lets you <strong>save those things once</strong> so Claude carries them forward on its own.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">03</span>The core idea</h2>
+    <p>The system braids together two well-known patterns. You don't need to study either one, but knowing the shape helps.</p>
+
+    <div class="callout">
+      <span class="k">The whole system in one line</span>
+      <p>Some folders route <strong>behavior</strong> (different kinds of work call for a different tone, audience, and rules). A shared wiki compounds <strong>knowledge</strong> (so a synthesis you reached in March is still on the shelf in November).</p>
+    </div>
+
+    <ul class="blist">
+      <li><strong>The workspace half</strong> — a root workspace plus a sub-workspace per domain of work, each carrying its own instructions and memory.</li>
+      <li><strong>The wiki half</strong> — a knowledge base Claude tends for you, growing a page at a time as you do real work.</li>
+    </ul>
+    <p class="muted">Together they give you a workspace that gets <em>smarter the longer you use it</em>, rather than one that fills with clutter.</p>
+
+    <div class="split">
+      <div class="panel problem">
+        <div class="head">Without it</div>
+        <div class="line-item"><span class="dot">✕</span> Chat 1 → gone</div>
+        <div class="line-item"><span class="dot">✕</span> Chat 2 → gone</div>
+        <div class="line-item"><span class="dot">✕</span> Chat 3 → gone</div>
+        <div class="foot">Knowledge evaporates. You re-explain yourself each time.</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="panel fix">
+        <div class="head">With the Compendium</div>
+        <div class="line-item"><span class="dot">▸</span> CLAUDE.md — your rules</div>
+        <div class="line-item"><span class="dot">▸</span> MEMORY.md — your facts</div>
+        <div class="line-item"><span class="dot">▸</span> wiki/ — your knowledge</div>
+        <div class="foot">Read at the start, written back as you go. Knowledge accumulates.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">04</span>The shape of it</h2>
+    <p>At the top is a <strong>root folder</strong> — call it whatever you like; "Compendium" is just a name. Inside are a handful of files and folders, and then one <strong>sub-folder per domain of work</strong>. Here's the whole thing at a glance.</p>
+
+    <div class="tree"><span class="root">Compendium/</span>                     <span class="cmt">← the root (loaded into every session)</span>
+├── <span class="fname">CLAUDE.md</span>                   <span class="cmt">← how Claude should behave: your rules</span>
+├── <span class="fname">MEMORY.md</span>                   <span class="cmt">← facts about you and your world</span>
+├── <span class="fname">Resources/</span>                  <span class="cmt">← reference files, loaded when relevant</span>
+│   └── voice-principles.md         <span class="cmt">(how to write as you)</span>
+├── <span class="fname">wiki/</span>                       <span class="cmt">← your compounding knowledge base</span>
+│   ├── index.md                    <span class="cmt">(the catalog of every page)</span>
+│   ├── log.md                      <span class="cmt">(append-only history of changes)</span>
+│   ├── entities/                   <span class="cmt">(people, products, accounts…)</span>
+│   └── concepts/                   <span class="cmt">(ideas, patterns, decisions)</span>
+│
+├── <span class="ws">Email/</span>                      <span class="cmt">← a "workstation": one domain of work</span>
+│   ├── CLAUDE.md                   <span class="cmt">(rules just for email)</span>
+│   ├── MEMORY.md                   <span class="cmt">(facts just for email)</span>
+│   ├── Resources/  ·  wiki/
+│   └── raw/                        <span class="cmt">(untouched source files)</span>
+│
+├── <span class="ws">Meetings/</span>                   <span class="cmt">← another workstation, same shape</span>
+└── <span class="ws">Writing/</span>                    <span class="cmt">← another workstation</span></div>
+
+    <ul class="blist">
+      <li>Each domain folder is a <strong>workstation</strong> — a little echo of the root, with its own <code>CLAUDE.md</code>, <code>MEMORY.md</code>, and <code>wiki/</code>.</li>
+      <li>A big, self-contained initiative inside a workstation can become a nested <strong>project</strong> folder.</li>
+      <li>Start with one or two workstations; add more only when a genuinely different <em>kind</em> of work shows up.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">05</span>Reading the Compendium yourself <span style="color:var(--ink-faint);font-weight:400;font-size:.7em;">(optional)</span></h2>
+    <p>Everything here is plain markdown, so you never <em>need</em> a special app to read it — any text editor works, and Claude does all the writing regardless. But if you want a nicer way to browse your knowledge base by hand, two free tools are popular. Which you pick comes down to whether you want a <strong>reading</strong> experience or a <strong>developer's</strong> one.</p>
+
+    <div class="doors">
+      <div class="door">
+        <div class="di">Claude</div>
+        <b>Writes &amp; updates</b>
+        <p>Files rules, facts, and pages back to disk as you work.</p>
+      </div>
+      <div class="a">→</div>
+      <div class="door mid">
+        <div class="di">The Compendium</div>
+        <b>Plain .md files</b>
+        <p>Ordinary markdown on your computer. No app required.</p>
+      </div>
+      <div class="a">←</div>
+      <div class="door">
+        <div class="di">You</div>
+        <b>Read anytime</b>
+        <p>Open the same files in Obsidian or VS Code.</p>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="col">
+        <span class="ct">Obsidian</span>
+        <h4>Read it as a knowledge base</h4>
+        <ul>
+          <li>Renders pages cleanly; <code>[[wiki-links]]</code> are clickable out of the box.</li>
+          <li>Graph view and automatic backlinks show how pages connect.</li>
+          <li>Built for notes, not code — the gentler pick if you don't develop.</li>
+          <li>Free for personal <em>and</em> commercial use (optional paid Sync / Publish add-ons).</li>
+        </ul>
+      </div>
+      <div class="col">
+        <span class="ct">VS Code</span>
+        <h4>Treat it like a codebase</h4>
+        <ul>
+          <li>Opens the folder like a project; you see and edit the raw markdown.</li>
+          <li>Powerful cross-file search, plus built-in Git to track every change over time.</li>
+          <li>Markdown preview is built in; wiki-links and a graph need a free extension (e.g., Foam).</li>
+          <li>Free and open source — the natural pick if you already code in it.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted">Rule of thumb: <strong>Obsidian</strong> to read and wander your knowledge base; <strong>VS Code</strong> if you're a developer who wants the raw files, search, and version history.</p>
+
+    <p>Either way, two things to keep in mind:</p>
+    <ul class="blist">
+      <li>Both are <em>just readers for you</em> — neither runs Claude or is part of how the system works. Claude reads and writes the same plain files whether or not you install either.</li>
+      <li>They add their own conveniences (Obsidian's <code>[[wiki-links]]</code>, for one), but your files stay ordinary markdown, so they open fine anywhere else.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">06</span>Three kinds of memory</h2>
+    <p>This is the heart of the system. Almost everything you'd want Claude to remember falls into one of three buckets, and each has a home. Getting this right is what keeps the system sharp instead of letting it become a junk drawer. Think of it as <strong>rules, facts, and knowledge</strong>.</p>
+
+    <div class="triple">
+      <div class="mcard">
+        <span class="tag">is it a rule?</span>
+        <h4>CLAUDE.md</h4>
+        <div class="role">the contract</div>
+        <p>How you want Claude to <strong>behave</strong> — tone, formatting, the things to always do and never do. Read into every conversation.</p>
+        <span class="ex">"Keep replies under 300 words." "Never touch shared files without asking."</span>
+      </div>
+      <div class="mcard">
+        <span class="tag">is it a fact?</span>
+        <h4>MEMORY.md</h4>
+        <div class="role">the hot list</div>
+        <p>What's <strong>true right now</strong> — who you work with, what you're focused on, last week's decision. Read first thing, every session. Kept lean.</p>
+        <span class="ex">"Sarah is my new manager." "We're going with the smaller vendor."</span>
+      </div>
+      <div class="mcard">
+        <span class="tag">is it knowledge?</span>
+        <h4>wiki/</h4>
+        <div class="role">the library</div>
+        <p>Durable <strong>knowledge you'll reuse</strong> — how an account works, a pattern, the reasoning behind a decision. Pages Claude opens when a question calls for them.</p>
+        <span class="ex">"How this account renews." "The five shapes our reports take."</span>
+      </div>
+    </div>
+
+    <p>The simple test when you're unsure:</p>
+    <ul class="blist">
+      <li><strong>"Always do X"</strong> → a rule → <code>CLAUDE.md</code></li>
+      <li><strong>"X is currently true"</strong> → a fact → <code>MEMORY.md</code></li>
+      <li><strong>"Here's how X works, and I'll need it again"</strong> → knowledge → <code>wiki/</code></li>
+    </ul>
+    <p class="muted">When even that's ambiguous, Claude proposes a home and asks — it never guesses silently. Every wiki page cites where its facts came from (with a catalog in <code>index.md</code> and history in <code>log.md</code>), so nothing gets lost.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">07</span>Why every folder has its own CLAUDE.md &amp; MEMORY.md</h2>
+    <p>This is the question people ask first, and the answer is <strong>routing</strong>.</p>
+    <p>Different kinds of work want different behavior — the voice for a quick internal message isn't the voice for a careful client email or a public post. Pile every rule into one file and each task drags in every other task's baggage:</p>
+    <ul class="blist">
+      <li>Your email tone bleeds into your notes.</li>
+      <li>Your formal register bleeds into your quick replies.</li>
+      <li>The more you pile on, the muddier the output.</li>
+    </ul>
+    <p>Splitting rules by domain fixes that. Ask for an email draft, and Claude loads only what fits:</p>
+
+    <div class="flow">
+      <div class="step"><span class="lab">you say</span><p>"Draft a reply to this email."</p></div>
+      <div class="conn">↓</div>
+      <div class="step"><span class="lab">always loads</span><p><b>root CLAUDE.md</b> — the rules that apply to everything.</p></div>
+      <div class="conn">↓ &nbsp; routes to…</div>
+      <div class="step"><span class="lab">loads for this task</span><p><b>Email/CLAUDE.md + MEMORY.md</b> — email tone, sign-offs, the people you email. <span class="muted">(Meetings and Writing rules stay closed.)</span></p></div>
+      <div class="conn">↓</div>
+      <div class="step"><span class="lab">result</span><p>A sharper, on-voice draft.</p></div>
+    </div>
+
+    <p>The root keeps a small <strong>routing map</strong> — a table that says "when the request looks like <em>this</em>, open <em>that</em> workstation."</p>
+    <ul class="blist">
+      <li>Triggers get precise over time, including what should <em>not</em> route somewhere.</li>
+      <li>You don't design it up front — it sharpens every time you correct a wrong turn, and each correction becomes a rule.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">08</span>How the Compendium reads and writes</h2>
+    <p>Three quiet operations keep the system alive. You'll rarely name them — Claude just does them — but seeing them makes the whole thing click.</p>
+
+    <div class="triple">
+      <div class="mcard">
+        <span class="tag">writing in</span>
+        <h4>Ingest</h4>
+        <p>A source worth keeping arrives — a file dropped in <code>raw/</code>, a pasted transcript. Claude reads it, files it into wiki pages, notes the change in the log, refreshes the catalog. It tells you what it's filing and where — <strong>never silent</strong>.</p>
+      </div>
+      <div class="mcard">
+        <span class="tag">reading out</span>
+        <h4>Query</h4>
+        <p>You ask something the wiki can answer. Claude checks the catalog, opens the relevant pages, and answers <strong>from your own material</strong>, citing what it used. No answer anywhere? It says so rather than guessing — and offers to file a new page if the answer's worth keeping.</p>
+      </div>
+      <div class="mcard">
+        <span class="tag">keeping honest</span>
+        <h4>Lint</h4>
+        <p>Now and then, or on request, Claude health-checks the wiki: contradictions between pages, claims a newer source overtook, orphan pages, concepts that deserve their own page. It <strong>reports before changing</strong> anything.</p>
+      </div>
+    </div>
+
+    <p>Two rules sit under all of this:</p>
+    <ul class="blist">
+      <li><strong>Explicit signals override.</strong> Say "remember this," "save this," or "add it to the wiki" and Claude acts immediately, no re-asking.</li>
+      <li><strong>Sensitive material gets extra care.</strong> Personal details, confidential content, and private messages get flagged and confirmed before anything is stored — even when you've asked to save.</li>
+    </ul>
+
+    <div class="attachbox">
+      <div class="abar"><span class="q">Q:</span>What happens when you attach or drop a file into a session?</div>
+      <div class="abody">
+        <p class="muted" style="margin-top:12px;">Short version: nothing is auto-filed. Attaching a file is safe and low-commitment — it becomes input, not a permanent entry, until you say otherwise.</p>
+        <ul class="blist sm">
+          <li><strong>The file isn't auto-saved to <code>raw/</code>.</strong> It lands in a temporary uploads area Claude can read; it isn't copied into your Compendium unless something explicitly saves it there.</li>
+          <li><strong>The knowledge isn't auto-ingested.</strong> Claude uses the file for whatever you asked <em>first</em>, then evaluates whether it's wiki-worthy.</li>
+          <li><strong>If it's worth keeping, Claude proposes it</strong> — naming the workstation and the exact path — and waits for your yes or skip.</li>
+          <li><strong>Throwaways stay ephemeral.</strong> A screenshot or a one-time extraction isn't stored at all.</li>
+          <li><strong>Explicit signals still override.</strong> "Ingest this," "save this to raw," or "remember this" files it right away (sensitive content still gets a confirmation).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">09</span>Teaching it to write in your voice</h2>
+    <p>One of the quietest wins in the system is that Claude can learn to sound like <em>you</em>.</p>
+    <ul class="blist">
+      <li>Your voice lives in one file: <code>voice-principles.md</code>, in the root's <code>Resources/</code> folder.</li>
+      <li>It starts as sensible defaults — human not corporate, match the formality of what you're replying to, one clear recommendation over a menu of three.</li>
+      <li>Every workstation that produces writing points back to it, so one voice governs your email, messages, and posts.</li>
+      <li>Every time you rewrite one of Claude's drafts, that edit is another hint worth capturing.</li>
+    </ul>
+
+    <h3>Generate it from your real writing</h3>
+    <p>You don't have to describe your voice from memory. The Cowork Toolkit this system borrows from includes a ready-made <strong>voice-extraction prompt</strong>: it reads a batch of your recent messages, pulls out the patterns that show up no matter what you're writing, and writes them back into <code>voice-principles.md</code>. If your email is connected, Claude gathers the samples itself; if not, you paste in five.</p>
+
+    <details class="prompt">
+      <summary>Voice-extraction prompt<span class="sub">option 1 · email connected (recommended)</span></summary>
+      <div class="pbody">
+<pre>Search my Gmail for the last 30 emails I sent. Read through them and extract my writing patterns: tone, sentence cadence, word choices, phrases I repeat, and structural habits that show up no matter what I'm writing. Skip format conventions specific to email — greetings, sign-offs, and signature lines. Those are email boilerplate, not voice.
+
+Then read my existing voice-principles.md file in the Resources folder and update it with the patterns you found. Keep the current section structure. Replace the generic defaults with my real patterns, but keep the "Words and Phrases to Avoid" defaults and add any new ones you spot.
+
+After updating the file, show me what changed so I can review it.</pre>
+      </div>
+    </details>
+
+    <details class="prompt">
+      <summary>Voice-extraction prompt<span class="sub">option 2 · paste your own samples</span></summary>
+      <div class="pbody">
+<pre>I'm going to paste 5 samples of my writing below. Analyze them and extract my writing patterns: tone, sentence cadence, word choices, phrases I repeat, and structural habits that show up no matter what I'm writing. Skip format conventions specific to email — greetings, sign-offs, and signature lines. Those are email boilerplate, not voice.
+
+Then read my existing voice-principles.md file in the Resources folder and update it with the patterns you found. Keep the current section structure. Replace the generic defaults with my real patterns, but keep the "Words and Phrases to Avoid" defaults and add any new ones you spot.
+
+After updating the file, show me what changed so I can review it.
+
+---
+
+[Paste your 5 writing samples below this line]</pre>
+      </div>
+    </details>
+
+    <p>The same move works <strong>per channel</strong>:</p>
+    <ul class="blist">
+      <li>Your <strong>base voice</strong> lives in <code>voice-principles.md</code> at the root.</li>
+      <li>Each writing workstation extracts a thin <strong>editorial layer</strong> on top — how you actually sound in email vs. Slack vs. a LinkedIn post.</li>
+    </ul>
+    <p class="muted">The email example in the starter kit (section 13) shows the shape. Voice-extraction prompt adapted from Jeff Su's Cowork Toolkit.</p>
+
+    <div class="callout">
+      <span class="k">Worth stating plainly</span>
+      <p>A good memory system is <strong>recall-first</strong>. It remembers, researches, drafts, and organizes — but you stay the decision-maker. Learning your voice saves you keystrokes; it doesn't put words in your mouth. You read and approve what goes out.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">10</span>The session audit: never lose a learning <span class="chip">★ the core habit</span></h2>
+
+    <div class="spotlight">
+      <span class="st">If you adopt one thing from this whole system</span>
+      <p>Make it the <strong>session audit</strong>. Everything else only compounds if what you learn each session actually gets written down — and this is the habit that guarantees it.</p>
+    </div>
+
+    <p>The failure mode every memory system has to beat: mid-session you tell Claude something worth keeping forever, the session ends, and it's gone — so next week you say it again. For example:</p>
+    <ul class="blist">
+      <li>"Sign internal notes with just my first name."</li>
+      <li>"Sarah is my new manager."</li>
+      <li>"We're going with the smaller vendor."</li>
+    </ul>
+    <p>The <strong>session audit</strong> catches exactly this. Trigger it either way — type <code>/session-audit</code>, or just say <em>"audit this session"</em> (or "what did we miss?") — and Claude re-reads the whole conversation for four kinds of thing that should outlive the chat:</p>
+
+    <div class="audit">
+      <div class="bar">End-of-session audit — four passes</div>
+      <ol>
+        <li><span class="n"></span><span class="txt"><b>Corrections</b><span>You fixed Claude's output → reveals a new <em>rule</em>.</span></span></li>
+        <li><span class="n"></span><span class="txt"><b>Preferences</b><span>"Always / never / from now on" → a <em>rule</em>.</span></span></li>
+        <li><span class="n"></span><span class="txt"><b>Decisions</b><span>A choice made that affects future work → a <em>fact</em> to record.</span></span></li>
+        <li><span class="n"></span><span class="txt"><b>New context</b><span>Something newly true about your world → a <em>fact</em>.</span></span></li>
+      </ol>
+      <div class="result"><b>Then →</b> Claude checks each against what's already saved, skips anything already written down, and proposes the exact wording, which file it belongs in, and why. You approve item by item. Nothing is written without your yes.</div>
+    </div>
+
+    <p>It's deliberately narrow:</p>
+    <ul class="blist">
+      <li>It doesn't reorganize files or clean anything up — it asks one question: <em>"did we learn anything worth remembering?"</em></li>
+      <li>If the session was clean, it says so rather than inventing findings.</li>
+      <li>Run it after any meaty session, and the things you'd otherwise repeat next week quietly become permanent.</li>
+    </ul>
+
+    <h3>Add it to your Claude — the full skill</h3>
+    <p>This behavior ships as a small, portable <strong>skill</strong>. Drop it in and any Claude in your workspace can run the audit on command.</p>
+    <ul class="blist sm">
+      <li><strong>Cowork:</strong> save it in your skills folder as <code>session-audit/SKILL.md</code>, then run it with <code>/session-audit</code> or by saying "audit this session."</li>
+      <li><strong>Claude Code:</strong> place it at <code>~/.claude/skills/session-audit/SKILL.md</code> (or your project's <code>.claude/skills/</code>), then trigger it with <code>/session-audit</code>.</li>
+      <li>It works in any workspace that has a <code>CLAUDE.md</code> and <code>MEMORY.md</code> at the root.</li>
+    </ul>
+
+    <details class="skill">
+      <summary>The complete session-audit skill<span class="sub">copy → paste into SKILL.md</span></summary>
+      <div class="sbody">
+<pre>---
+name: session-audit
+description: "Simple end-of-session audit that scans for uncaptured corrections, preferences, and decisions, then proposes saving them to the right workspace file. Use this skill whenever you say 'audit this session,' 'session audit,' 'what did we miss,' or 'end of session check.' Works with any Cowork workspace that has a CLAUDE.md and MEMORY.md in the root folder."
+---
+
+# Session Audit
+
+A lightweight audit that runs at the end of any Cowork session. It catches things you told Cowork during the session that should be saved permanently so you never have to say them again.
+
+## What This Skill Does
+
+Two things, and only two things:
+
+1. **Scans for uncaptured learnings.** Looks through the conversation for corrections you made, preferences you expressed, and decisions you stated that aren't already written in your workspace files.
+2. **Proposes where to save each finding.** For each uncaptured learning, it tells you which file it belongs in, what section, and the exact wording. You approve or skip each one.
+
+That's it. No file reorganization, no cleanup, no progress tracking. Just: "Did I learn anything this session that should be remembered?"
+
+## Step 1: Discover Your Workspace
+
+Find your workspace root dynamically. Look for a CLAUDE.md file in the mounted workspace folder. Read whatever workspace files exist. The audit adapts to your setup — it works whether you have one workstation or twenty.
+
+Read these files if they exist:
+1. Root CLAUDE.md (your standing instructions)
+2. Root MEMORY.md (your accumulated context)
+3. Any workstation CLAUDE.md and MEMORY.md files that were used during this session
+4. Any project CLAUDE.md and MEMORY.md files that were used during this session
+5. Any reference files that were loaded during this session (e.g., voice-principles.md)
+
+## Step 2: Scan the Conversation
+
+Go through the entire conversation from top to bottom. Look for these four signal types:
+
+### A. Corrections
+
+You fixed something Cowork produced. Maybe you changed a word, rewrote a sentence, adjusted a format, or said "no, do it this way instead." Each correction reveals a rule that Cowork should follow next time.
+
+**What to look for:** Moments where you edited, rejected, or rewrote Cowork's output. Ask: what underlying preference or rule drove the change?
+
+**Example:** You changed "Best regards" to "Thanks" on an email draft. The underlying rule: "Sign off with 'Thanks' for internal contacts."
+
+### B. Explicit Preferences
+
+You stated a preference directly. Words like "always," "never," "I prefer," "from now on," "I like it when," or "don't do that."
+
+**What to look for:** Direct instructions about how you want things done, even casual ones.
+
+**Example:** "I prefer bullet points over numbered lists." "Don't use exclamation points in subject lines."
+
+### C. Decisions
+
+You made a decision that affects future work. Chose one option over another, set a deadline, established a rule for a project, or resolved an ambiguity.
+
+**What to look for:** Choices that should be recorded so Cowork doesn't re-ask the same question later.
+
+**Example:** "Let's go with the $5,000 savings target." "Cancel the gym membership, keep Spotify."
+
+### D. New Context
+
+You shared a fact about yourself, your work, or your world that Cowork didn't previously know. Contact details, schedules, relationships, project updates, or anything that changes how Cowork should approach future tasks.
+
+**What to look for:** Information that would help Cowork in a future session if it remembered it.
+
+**Example:** "My rent went up to $2,600 starting next month." "Sarah is my new manager."
+
+## Step 3: Filter Against What's Already Saved
+
+For each finding from Step 2, check whether it's already captured in the workspace files you loaded in Step 1. Skip anything that's already written down. Only surface genuinely new findings.
+
+## Step 4: Present Findings
+
+Present each finding in this format:
+
+```
+**[Number]. [What happened]**
+
+- **The rule/fact:** [Exact wording to save, written as a clear instruction or statement]
+- **Where it goes:** [File path and section name]
+- **Why:** [One sentence on why this matters for future sessions]
+```
+
+Group findings into two categories:
+
+**Recommend (apply unless you object):** Clear-cut findings where the right action is obvious.
+
+**Your call:** Findings where there's a judgment call or where you might want to phrase the rule differently.
+
+If there are no findings, say so: "Clean session. Nothing new to capture." Don't manufacture findings.
+
+## Step 5: Apply Approved Changes
+
+After you approve (all, some, or none), write the approved changes to the appropriate files. For each change, confirm what was written and where.
+
+**Important:** Never write changes without approval. Always present findings first and wait.</pre>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">11</span>When to use it</h2>
+    <p>The short answer: <strong>basically always, whenever you're working in Cowork or Claude Code with this folder open.</strong> The Compendium isn't a separate mode you switch into — it's just the workspace Claude is already standing in. Because the root files load at the start of every session, you get the benefit whether you're drafting something, asking a question, or thinking out loud.</p>
+    <p>The habit to build is small — each is just a "yes" to a proposal Claude makes:</p>
+    <ul class="blist">
+      <li>Correct Claude → let the correction stick as a <strong>rule</strong>.</li>
+      <li>Make a decision → let it be <strong>recorded</strong>.</li>
+      <li>Reach a synthesis worth keeping → let it become a <strong>page</strong>.</li>
+    </ul>
+    <p class="muted">None of it is extra work. The system does the filing; you just approve where things land.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">12</span>Getting started — three on-ramps</h2>
+    <p>You don't have to build this all at once, and you don't have to start from nothing. There are three honest starting points depending on what you already have.</p>
+
+    <div class="ramps">
+      <div class="ramp">
+        <div class="rn">on-ramp 1</div>
+        <h4>From scratch</h4>
+        <p>Point Cowork at an empty folder and hand Claude this guide. It creates the scaffolding, then interviews you — your domains of work, a few key people, starter preferences, a first voice pass. Block a real half-hour; it's a conversation, not a form. The wiki starts nearly empty, and that's exactly right.</p>
+      </div>
+      <div class="ramp">
+        <div class="rn">on-ramp 2</div>
+        <h4>You have documents</h4>
+        <p>Notes, exported reports, a folder of past emails — anything holding knowledge about your world. Drop them into <code>raw/</code> and ask Claude to <strong>ingest</strong>. It proposes wiki pages to create and builds your library from material you already have. Fastest way to a <em>useful</em> Compendium — it starts full, not empty.</p>
+      </div>
+      <div class="ramp">
+        <div class="rn">on-ramp 3</div>
+        <h4>You have a system</h4>
+        <p>Notes in one app, a doc of preferences somewhere. You throw none of it out. Point Claude at it and ask it to map your structure into the three buckets — behavior, facts, knowledge — leaving your sources untouched in <code>raw/</code>. The Compendium becomes the layer that makes your existing notes <em>legible to Claude</em>.</p>
+      </div>
+    </div>
+
+    <p class="muted">Whichever ramp you take, the destination is the same: a workspace Claude reads before it acts and writes to as you go.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">13</span>A starter kit &amp; first prompts</h2>
+    <p>If you'd rather not hand-build the root files, the Cowork Toolkit this system is built on publishes ready-to-use starter templates. Drop them into your root folder and you've skipped past the scaffolding entirely.</p>
+
+    <div class="kit">
+      <div class="kbar">The starter kit</div>
+      <div class="krow"><span class="kf">CLAUDE.md</span><span class="kd">The behavioral constitution — the two-test "where does this go?" rule, starter preferences, and an empty routing map.</span></div>
+      <div class="krow"><span class="kf">MEMORY.md</span><span class="kd">A facts template with Active Projects and Core Memory sections, ready to fill as you go.</span></div>
+      <div class="krow"><span class="kf">voice-principles.md</span><span class="kd">The voice file the extraction prompt above fills in — sensible defaults until you make it yours.</span></div>
+      <div class="krow"><span class="kf">session-audit.skill</span><span class="kd">The end-of-session capture routine, ready to install as a skill.</span></div>
+    </div>
+
+    <p>Once the root files are in place, here are two <strong>first moves</strong> — prompts you can paste to stand up a workstation and populate it from your real data. Notice the shape of each: it tells Claude to follow the <em>Creating New Workstations</em> instructions already in your root <code>CLAUDE.md</code>, then fills the new workstation from your actual material. That's the pattern for any channel — Slack, LinkedIn, a client workstation — same three steps.</p>
+
+    <details class="prompt">
+      <summary>Spin up an Email workstation<span class="sub">learns your email rules from your sent folder</span></summary>
+      <div class="pbody">
+<pre>Create a workstation called Email HQ following the workstation creation instructions in my root CLAUDE.md. Then connect to my Gmail and populate the Editorial Rules by analyzing my sent emails from the last 4 weeks.
+
+Step 1: Create the workstation. Follow the "Creating New Workstations" instructions in my root CLAUDE.md. Create the Email HQ folder with CLAUDE.md, MEMORY.md, and an Email HQ Resources subfolder. Set the Identity to: "You are [my name]'s email strategist and drafting partner."
+
+Step 2: Scan my sent emails and populate Editorial Rules. Search my Gmail sent folder for the last 4 weeks of sent emails. Analyze them and extract only email-specific patterns that aren't already covered by my root voice principles. Specifically:
+  1. My default greeting (e.g., "Hi [name],").
+  2. My default sign-off (e.g., "Best, [my name]").
+  3. How I adjust formality based on recipient type (team, clients, partners). Give me 2-3 concrete observations, not generic advice.
+  4. Any recurring conventions I use (e.g., "Thanks" vs. "Thank you," whether I bullet or prose).
+Do not restate anything already in my root voice principles. Add these to the Editorial Rules section of Email HQ/CLAUDE.md.
+
+Step 3: Add the routing entry. Add a row to my root CLAUDE.md routing table: "Email HQ | ...need to draft, reply to, or review any email."
+
+When done, show me what you found and what you wrote to each file.</pre>
+      </div>
+    </details>
+
+    <details class="prompt">
+      <summary>Spin up a Personal Finances workstation<span class="sub">builds a spending tracker from statements you drop in</span></summary>
+      <div class="pbody">
+<pre>Create a workstation called Personal Finances following the workstation creation instructions in my root CLAUDE.md. Then use the credit card statements I've dropped into this folder to build me a spending tracker.
+
+Step 1: Create the workstation. Follow the "Creating New Workstations" instructions in my root CLAUDE.md. Create the Personal Finances folder with CLAUDE.md, MEMORY.md, and a Personal Finances Resources subfolder.
+
+Step 2: Build a master spending tracker spreadsheet in Personal Finances Resources called "Personal Spending Tracker.xlsx" with these tabs:
+  - Transactions: every transaction from the statements, each categorized with a reasonable default taxonomy (Food & Dining, Travel, Shopping, Subscriptions & Software, Transportation, Groceries, Entertainment, Health, Utilities, Housing, Transfers, Other). If unsure about a merchant, flag it for manual review rather than guessing.
+  - Yearly Summary: category totals and quarterly breakdown.
+  - Monthly Summary: category breakdown per month.
+  - Category Taxonomy: every category and what belongs in it.
+
+Workshop the output. The first iteration won't be perfect. Show me the category distribution so I can spot misclassifications. When I correct you, remember the corrected mapping so future imports get it right automatically.</pre>
+      </div>
+    </details>
+
+    <h3>Where to get it</h3>
+    <div class="reslist">
+      <a class="reslink" href="https://coworkacademy.ai/toolkit" target="_blank" rel="noopener"><b>Cowork Toolkit</b><span>Jeff Su's free email course to set up a Claude Cowork workspace — includes the downloadable CLAUDE.md, MEMORY.md, voice-principles.md, and session-audit skill.</span></a>
+      <a class="reslink" href="https://www.jeffsu.org/" target="_blank" rel="noopener"><b>jeffsu.org</b><span>Templates, prompts, and workflows the HQ half of this system is based on.</span></a>
+      <a class="reslink" href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f" target="_blank" rel="noopener"><b>Karpathy's LLM-Wiki</b><span>The compounding knowledge-wiki pattern — the Ingest / Query / Lint half of the system.</span></a>
+    </div>
+    <p class="muted">Starter templates and the two prompts above are from Jeff Su's Cowork Toolkit.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">14</span>Why it pays off over time</h2>
+    <p>The value isn't in any single session — it's in the slope. Early on it can feel like you're spending time tidying instead of working: adding a rule here, approving a page there. That's the tax, and it's front-loaded.</p>
+
+    <div class="chartwrap">
+      <svg viewBox="0 0 720 300" role="img" aria-label="A curve showing usefulness rising over time, with a small dip of setup effort in week one, a click around week six, and stability by month six.">
+        <defs>
+          <linearGradient id="fillg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" class="pf-stop-a"/>
+            <stop offset="100%" class="pf-stop-b"/>
+          </linearGradient>
+        </defs>
+        <line class="pf-axis" x1="60" y1="250" x2="690" y2="250"/>
+        <line class="pf-axis" x1="60" y1="40" x2="60" y2="250"/>
+        <text class="pf-mono" x="66" y="34">usefulness</text>
+        <text class="pf-mono" x="628" y="272">time →</text>
+        <path class="pf-fill" d="M60,235 C110,240 130,238 175,225 C230,208 270,150 340,120 C420,86 500,70 690,60 L690,250 L60,250 Z"/>
+        <path class="pf-line" d="M60,235 C110,240 130,238 175,225 C230,208 270,150 340,120 C420,86 500,70 690,60"/>
+        <circle class="pf-dot" cx="150" cy="230" r="4.5"/>
+        <circle class="pf-dot" cx="320" cy="128" r="4.5"/>
+        <circle class="pf-dot" cx="600" cy="64" r="4.5"/>
+        <text class="pf-lab" x="150" y="215" text-anchor="middle">week 1</text>
+        <text class="pf-sub" x="150" y="285" text-anchor="middle">the tax</text>
+        <text class="pf-lab" x="320" y="112" text-anchor="middle">week 6</text>
+        <text class="pf-sub" x="320" y="150" text-anchor="middle">it clicks</text>
+        <text class="pf-lab" x="600" y="48" text-anchor="middle">month 6</text>
+        <text class="pf-sub" x="600" y="86" text-anchor="middle">it outpaces you</text>
+      </svg>
+    </div>
+
+    <p>Around the six-week mark it flips. Claude starts to:</p>
+    <ul class="blist">
+      <li>Surface a relevant page <strong>before you think to ask</strong>.</li>
+      <li>Apply a preference you'd forgotten you set.</li>
+      <li>Catch that a new fact contradicts an old one.</li>
+    </ul>
+    <p>The rules you wrote in month one still work in month six; the knowledge you filed in spring is still on the shelf in fall. At work, that's the difference between an assistant you re-brief every morning and one that <strong>already knows your accounts, your people, your standards, and your voice</strong> — and gets a little sharper every week.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">15</span>A note on the advanced layers</h2>
+    <p>Once the core is humming — usually a couple of weeks in — there are optional layers you can add:</p>
+    <ul class="blist">
+      <li><strong>Skills</strong> — named routines you trigger by name (the session audit is one).</li>
+      <li><strong>Scheduled tasks</strong> — routines that run on their own on a cadence, producing a recurring deliverable without you asking.</li>
+    </ul>
+    <p>Neither is worth building on day one — speculative automations tend to become shelfware. The rule of thumb: when you've done the same thing by hand <strong>three times</strong>, that's the moment to turn it into a skill. Until then, the core system is the whole game.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="num">16</span>Hand this to your Claude</h2>
+    <p>The friendliest way to learn this system is to let Claude teach it to you against your own work. Open Cowork or Claude Code, point it at a folder, then <strong>copy the whole guide below</strong> and paste it in with this instruction:</p>
+    <div class="paste">"Read this document top to bottom, then walk me through setting up my own Compendium. Ask me what you need — don't assume."</div>
+    <p>That's the entire onboarding you're reading now, in the plain markdown a Claude reads best. Copy it, hand it over — to yourself or a friend — and Claude takes it from there.</p>
+    <div class="copydoc">
+      <div class="copybar">
+        <span class="cf">The-Compendium-Onboarding.md</span>
+        <button id="copyDoc" class="copybtn">Copy all</button>
+      </div>
+      <pre id="fulldoc"># The Compendium
+
+### A memory and working system for Claude
+
+*A way to give Claude a long memory and a tidy place to work — so the knowledge you build with it compounds instead of evaporating into old chat threads.*
+
+---
+
+&gt; **Read this first — the three things that matter most**
+&gt;
+&gt; 1. **The Compendium — a memory system made of plain files.** Claude reads them at the start of every session and writes back as you work, so your knowledge compounds and nothing gets re-explained.
+&gt; 2. **Use it in Claude Cowork (desktop app) or Claude Code (terminal).** These are the Claude tools that can see your files. Plain Claude chat can't — so that's where this lives.
+&gt; 3. **End every session with the audit.** Say "audit this session" (or type `/session-audit`) and Claude saves what you taught it that day — the habit that makes everything else stick.
+
+---
+
+## What this is, in 30 seconds
+
+Claude is brilliant inside a single conversation — and forgets almost all of it the moment you start a new one. **The Compendium fixes that.**
+
+- It's a small set of plain-text files on your computer.
+- Claude **reads them at the start of every session** and writes back to them as you work.
+- Your preferences, the facts about your world, and the knowledge you build together all live there.
+- So the next conversation **starts where the last one left off**.
+
+You don't need to be technical. You talk to Claude normally — the Compendium is just the notebook it keeps on your behalf, organized so it can always find the right page.
+
+---
+
+## Start here if this is new to you
+
+Before the system makes sense, three quick pieces of grounding.
+
+### Where you'll use it
+
+Use the Compendium in a Claude tool that can see files on your computer:
+
+| Tool | Use it? | Why |
+|---|:---:|---|
+| **Claude Cowork** (desktop app) | ✓ | The friendly one. Best if you don't write code. |
+| **Claude Code** (terminal) | ✓ | Best if you're a developer. |
+| Claude chat | ✕ | Can't reach your files, so it can't keep this memory. |
+
+### How is this different from a Claude Project?
+
+Fair question — Projects (in Claude chat and Cowork) also hold files and instructions. The difference is **who maintains it**, and whether it grows on its own.
+
+| A Claude Project | The Compendium |
+|---|---|
+| Lives inside the Claude app | Plain files on **your** computer that you own |
+| You upload files; Claude reads them as reference | Claude reads **and writes** them — it files new pages itself |
+| One shared bucket + one set of instructions | Structured into rules / facts / knowledge, routed across workstations |
+| You keep it current by hand | Compounds on its own, every session (with your yes) |
+
+In one line: a Project is a folder Claude *reads from*; the Compendium is a workspace Claude *reads from and writes back to*. They're not mutually exclusive — keep using Projects for quick chats; the Compendium is the durable, portable layer for work where Claude touches your files. (Claude's built-in *memory* is different again: a handy auto-summary of your recent chats, not a structured, source-cited library you own.)
+
+### What a "folder with files" is doing here
+
+- Everything is **plain text** — the kind of file you'd open in any notes app.
+- No database, no app to install, nothing to log into.
+- Plain text is readable by you and by Claude, easy to back up, and will still open in ten years.
+- The cleverness isn't the technology — it's *what goes where*.
+
+### The one problem it solves
+
+- Everything you teach Claude today — your email style, who your teammates are, last Tuesday's decision — lives inside one chat and **dies with it**.
+- So you re-explain yourself, over and over.
+- The Compendium lets you **save those things once** so Claude carries them forward on its own.
+
+---
+
+## The core idea
+
+The system braids together two well-known patterns. You don't need to study either one, but knowing the shape helps.
+
+&gt; **The whole system in one line:** Some folders route **behavior** (different kinds of work call for a different tone, audience, and rules). A shared wiki compounds **knowledge** (so a synthesis you reached in March is still on the shelf in November).
+
+- **The workspace half** — a root workspace plus a sub-workspace per domain of work, each carrying its own instructions and memory.
+- **The wiki half** — a knowledge base Claude tends for you, growing a page at a time as you do real work.
+
+Together they give you a workspace that gets *smarter the longer you use it*, rather than one that fills with clutter.
+
+```
+        THE PROBLEM                          THE COMPENDIUM
+   ┌─────────────────────┐            ┌──────────────────────────┐
+   │  Chat 1  →  gone     │            │   CLAUDE.md   (rules)     │
+   │  Chat 2  →  gone     │    ══▶     │   MEMORY.md   (facts)     │
+   │  Chat 3  →  gone     │            │   wiki/       (knowledge) │
+   │  re-explain each     │            │  read at the start,       │
+   │  time you come back  │            │  written back as you go   │
+   └─────────────────────┘            └──────────────────────────┘
+     Knowledge evaporates.              Knowledge accumulates.
+```
+
+---
+
+## The shape of it
+
+At the top is a **root folder** — call it whatever you like; "Compendium" is just a name. Inside are a handful of files and folders, and then one **sub-folder per domain of work**.
+
+```
+Compendium/                     ← the root (loaded into every session)
+├── CLAUDE.md                   ← how Claude should behave: your rules
+├── MEMORY.md                   ← facts about you and your world
+├── Resources/                  ← reference files, loaded when relevant
+│   └── voice-principles.md         (how to write as you)
+├── wiki/                       ← your compounding knowledge base
+│   ├── index.md                    (the catalog of every page)
+│   ├── log.md                      (append-only history of changes)
+│   ├── entities/                   (people, products, accounts…)
+│   └── concepts/                   (ideas, patterns, decisions)
+│
+├── Email/                      ← a "workstation": one domain of work
+│   ├── CLAUDE.md                   (rules just for email)
+│   ├── MEMORY.md                   (facts just for email)
+│   ├── Resources/  ·  wiki/
+│   └── raw/                        (untouched source files)
+│
+├── Meetings/                   ← another workstation, same shape
+└── Writing/                    ← another workstation
+```
+
+- Each domain folder is a **workstation** — a little echo of the root, with its own `CLAUDE.md`, `MEMORY.md`, and `wiki/`.
+- A big, self-contained initiative inside a workstation can become a nested **project** folder.
+- Start with one or two workstations; add more only when a genuinely different *kind* of work shows up.
+
+---
+
+## Reading the Compendium yourself (optional)
+
+Everything here is plain markdown, so you never *need* a special app to read it — any text editor works, and Claude does all the writing regardless. But if you want a nicer way to browse your knowledge base by hand, two free tools are popular. Which you pick comes down to whether you want a **reading** experience or a **developer's** one.
+
+```
+   [ Claude ]            [ the Compendium ]              [ You ]
+   writes &amp;      ──▶     plain .md files       ◀──      read anytime:
+   updates the          on your computer                open the same files
+   files                (no app required)               in Obsidian or VS Code
+```
+
+| Obsidian — read it as a knowledge base | VS Code — treat it like a codebase |
+|---|---|
+| Renders pages cleanly; `[[wiki-links]]` are clickable out of the box | Opens the folder like a project; you see and edit the raw markdown |
+| Graph view and automatic backlinks show how pages connect | Powerful cross-file search, plus built-in Git to track every change |
+| Built for notes, not code — the gentler pick if you don't develop | Markdown preview built in; wiki-links and a graph need a free extension (e.g., Foam) |
+| Free for personal *and* commercial use (optional paid Sync / Publish) | Free and open source — the natural pick if you already code in it |
+
+Rule of thumb: **Obsidian** to read and wander your knowledge base; **VS Code** if you're a developer who wants the raw files, search, and version history.
+
+Either way, two things to keep in mind:
+
+- Both are *just readers for you* — neither runs Claude or is part of how the system works. Claude reads and writes the same plain files whether or not you install either.
+- They add their own conveniences (Obsidian's `[[wiki-links]]`, for one), but your files stay ordinary markdown, so they open fine anywhere else.
+
+---
+
+## Three kinds of memory (and knowing which is which)
+
+This is the heart of the system. Almost everything you'd want Claude to remember falls into one of three buckets, and each has a home. Getting this right is what keeps the system sharp instead of letting it become a junk drawer.
+
+```
+  IS IT…                            THEN IT GOES IN…
+
+  a RULE for behavior?      ───▶    CLAUDE.md   (the standing instructions
+  "always" / "never" /               Claude follows every time)
+
+  a FACT about the world?   ───▶    MEMORY.md   (the short, hot list of
+  a contact, a status,               what's true right now)
+  a decision, a deadline
+
+  KNOWLEDGE you'll reuse?   ───▶    wiki/       (durable pages Claude reads
+  how an account works,              when a question calls for them)
+  a pattern, a synthesis
+```
+
+The simple test when you're unsure:
+
+- **"Always do X"** → a rule → `CLAUDE.md`
+- **"X is currently true"** → a fact → `MEMORY.md`
+- **"Here's how X works, and I'll need it again"** → knowledge → `wiki/`
+
+When even that's ambiguous, Claude proposes a home and asks — it never guesses silently. Every wiki page cites where its facts came from (with a catalog in `index.md` and history in `log.md`), so nothing gets lost.
+
+---
+
+## Why every folder has its own CLAUDE.md and MEMORY.md
+
+This is the question people ask first, and the answer is **routing**.
+
+Different kinds of work want different behavior — the voice for a quick internal message isn't the voice for a careful client email or a public post. Pile every rule into one file and each task drags in every other task's baggage:
+
+- Your email tone bleeds into your notes.
+- Your formal register bleeds into your quick replies.
+- The more you pile on, the muddier the output.
+
+Splitting rules by domain fixes that. Ask for an email draft, and Claude loads only what fits:
+
+```
+        You: "draft a reply to this email"
+                       │
+                       ▼
+             ┌──────────────────┐
+             │  root CLAUDE.md  │   ← rules that always apply
+             └──────────────────┘
+                       │  + routes to…
+                       ▼
+             ┌──────────────────┐
+             │ Email/CLAUDE.md  │   ← email tone, sign-offs, contacts
+             │ Email/MEMORY.md  │
+             └──────────────────┘
+        ( Meetings/ and Writing/ rules stay closed )
+                       ▼
+              a sharper, on-voice draft
+```
+
+The root keeps a small **routing map** — a table that says "when the request looks like *this*, open *that* workstation."
+
+- Triggers get precise over time, including what should *not* route somewhere.
+- You don't design it up front — it sharpens every time you correct a wrong turn, and each correction becomes a rule.
+
+---
+
+## How the Compendium reads and writes
+
+Three quiet operations keep the system alive. You'll rarely name them — Claude just does them — but seeing them makes the whole thing click.
+
+```
+   ┌──────────┐        ┌──────────┐        ┌──────────┐
+   │  INGEST  │        │  QUERY   │        │   LINT   │
+   └────┬─────┘        └────┬─────┘        └────┬─────┘
+   writing in           reading out        keeping honest
+        │                   │                   │
+  a new source lands   you ask a           a health check:
+  → Claude files it    question → Claude    contradictions,
+  into wiki pages,     reads the index,     stale claims,
+  updates catalog      cites the pages,     orphan pages,
+  &amp; log (never         answers from your    missing links.
+  silent)              own material         Reports first.
+```
+
+Two rules sit under all of this:
+
+- **Explicit signals override.** Say "remember this," "save this," or "add it to the wiki" and Claude acts immediately, no re-asking.
+- **Sensitive material gets extra care.** Personal details, confidential content, and private messages get flagged and confirmed before anything is stored — even when you've asked to save.
+
+### What happens when you attach or drop a file?
+
+Short version: **nothing is auto-filed.** Attaching a file is safe and low-commitment — it becomes input, not a permanent entry, until you say otherwise.
+
+- **The file isn't auto-saved to `raw/`.** It lands in a temporary uploads area Claude can read; it isn't copied into your Compendium unless something explicitly saves it there.
+- **The knowledge isn't auto-ingested.** Claude uses the file for whatever you asked *first*, then evaluates whether it's wiki-worthy.
+- **If it's worth keeping, Claude proposes it** — naming the workstation and the exact path — and waits for your yes or skip.
+- **Throwaways stay ephemeral.** A screenshot or a one-time extraction isn't stored at all.
+- **Explicit signals still override.** "Ingest this," "save this to raw," or "remember this" files it right away (sensitive content still gets a confirmation).
+
+---
+
+## Teaching it to write in your voice
+
+One of the quietest wins in the system is that Claude can learn to sound like *you*.
+
+- Your voice lives in one file: `voice-principles.md`, in the root's `Resources/` folder.
+- It starts as sensible defaults — human not corporate, match the formality of what you're replying to, one clear recommendation over a menu of three.
+- Every workstation that produces writing points back to it, so one voice governs your email, messages, and posts.
+- Every time you rewrite one of Claude's drafts, that edit is another hint worth capturing.
+
+### Generate it from your real writing
+
+You don't have to describe your voice from memory. The Cowork Toolkit this system borrows from includes a ready-made **voice-extraction prompt**: it reads a batch of your recent messages, pulls out the patterns that show up no matter what you're writing, and writes them back into `voice-principles.md`. If your email is connected, Claude gathers the samples itself; if not, you paste in five.
+
+**Option 1 — email connected (recommended):**
+
+```
+Search my Gmail for the last 30 emails I sent. Read through them and extract my writing patterns: tone, sentence cadence, word choices, phrases I repeat, and structural habits that show up no matter what I'm writing. Skip format conventions specific to email — greetings, sign-offs, and signature lines. Those are email boilerplate, not voice.
+
+Then read my existing voice-principles.md file in the Resources folder and update it with the patterns you found. Keep the current section structure. Replace the generic defaults with my real patterns, but keep the "Words and Phrases to Avoid" defaults and add any new ones you spot.
+
+After updating the file, show me what changed so I can review it.
+```
+
+**Option 2 — no email connected (paste your own samples):**
+
+```
+I'm going to paste 5 samples of my writing below. Analyze them and extract my writing patterns: tone, sentence cadence, word choices, phrases I repeat, and structural habits that show up no matter what I'm writing. Skip format conventions specific to email — greetings, sign-offs, and signature lines. Those are email boilerplate, not voice.
+
+Then read my existing voice-principles.md file in the Resources folder and update it with the patterns you found. Keep the current section structure. Replace the generic defaults with my real patterns, but keep the "Words and Phrases to Avoid" defaults and add any new ones you spot.
+
+After updating the file, show me what changed so I can review it.
+
+---
+
+[Paste your 5 writing samples below this line]
+```
+
+The same move works **per channel**:
+
+- Your **base voice** lives in `voice-principles.md` at the root.
+- Each writing workstation extracts a thin **editorial layer** on top — how you actually sound in email vs. Slack vs. a LinkedIn post.
+
+The email example in the starter kit below shows the shape. *(Voice-extraction prompt adapted from Jeff Su's Cowork Toolkit.)*
+
+&gt; **Worth stating plainly:** A good memory system is **recall-first**. It remembers, researches, drafts, and organizes — but you stay the decision-maker. Learning your voice saves you keystrokes; it doesn't put words in your mouth. You read and approve what goes out.
+
+---
+
+## ★ The session audit: never lose a learning
+
+&gt; **If you adopt one thing from this whole system, make it the session audit.** Everything else only compounds if what you learn each session actually gets written down — and this is the habit that guarantees it.
+
+The failure mode every memory system has to beat: mid-session you tell Claude something worth keeping forever, the session ends, and it's gone — so next week you say it again. For example:
+
+- "Sign internal notes with just my first name."
+- "Sarah is my new manager."
+- "We're going with the smaller vendor."
+
+The **session audit** catches exactly this. Trigger it either way — type `/session-audit`, or just say *"audit this session"* (or "what did we miss?") — and Claude re-reads the whole conversation for four kinds of thing that should outlive the chat:
+
+```
+   END-OF-SESSION AUDIT — four passes
+   1. Corrections   you fixed Claude's output          → a new RULE
+   2. Preferences   "always / never / from now on"     → a RULE
+   3. Decisions     a choice made that affects work    → a FACT
+   4. New context   something newly true about you     → a FACT
+        →  Claude checks each against what's already saved,
+           proposes the exact wording · which file · why,
+           and you approve item by item.
+           Nothing is written without your yes.
+```
+
+It's deliberately narrow:
+
+- It doesn't reorganize files or clean anything up — it asks one question: *"did we learn anything worth remembering?"*
+- If the session was clean, it says so rather than inventing findings.
+- Run it after any meaty session, and the things you'd otherwise repeat next week quietly become permanent.
+
+### Add it to your Claude — the full skill
+
+This behavior ships as a small, portable **skill**. Drop it in and any Claude in your workspace can run the audit on command.
+
+- **Cowork:** save it in your skills folder as `session-audit/SKILL.md`, then run it with `/session-audit` or by saying "audit this session."
+- **Claude Code:** place it at `~/.claude/skills/session-audit/SKILL.md` (or your project's `.claude/skills/`), then trigger it with `/session-audit`.
+- It works in any workspace that has a `CLAUDE.md` and `MEMORY.md` at the root.
+
+The complete skill — copy everything between the lines into `SKILL.md`:
+
+````
+---
+name: session-audit
+description: "Simple end-of-session audit that scans for uncaptured corrections, preferences, and decisions, then proposes saving them to the right workspace file. Use this skill whenever you say 'audit this session,' 'session audit,' 'what did we miss,' or 'end of session check.' Works with any Cowork workspace that has a CLAUDE.md and MEMORY.md in the root folder."
+---
+
+# Session Audit
+
+A lightweight audit that runs at the end of any Cowork session. It catches things you told Cowork during the session that should be saved permanently so you never have to say them again.
+
+## What This Skill Does
+
+Two things, and only two things:
+
+1. **Scans for uncaptured learnings.** Looks through the conversation for corrections you made, preferences you expressed, and decisions you stated that aren't already written in your workspace files.
+2. **Proposes where to save each finding.** For each uncaptured learning, it tells you which file it belongs in, what section, and the exact wording. You approve or skip each one.
+
+That's it. No file reorganization, no cleanup, no progress tracking. Just: "Did I learn anything this session that should be remembered?"
+
+## Step 1: Discover Your Workspace
+
+Find your workspace root dynamically. Look for a CLAUDE.md file in the mounted workspace folder. Read whatever workspace files exist. The audit adapts to your setup — it works whether you have one workstation or twenty.
+
+Read these files if they exist:
+1. Root CLAUDE.md (your standing instructions)
+2. Root MEMORY.md (your accumulated context)
+3. Any workstation CLAUDE.md and MEMORY.md files that were used during this session
+4. Any project CLAUDE.md and MEMORY.md files that were used during this session
+5. Any reference files that were loaded during this session (e.g., voice-principles.md)
+
+## Step 2: Scan the Conversation
+
+Go through the entire conversation from top to bottom. Look for these four signal types:
+
+### A. Corrections
+
+You fixed something Cowork produced. Maybe you changed a word, rewrote a sentence, adjusted a format, or said "no, do it this way instead." Each correction reveals a rule that Cowork should follow next time.
+
+**What to look for:** Moments where you edited, rejected, or rewrote Cowork's output. Ask: what underlying preference or rule drove the change?
+
+**Example:** You changed "Best regards" to "Thanks" on an email draft. The underlying rule: "Sign off with 'Thanks' for internal contacts."
+
+### B. Explicit Preferences
+
+You stated a preference directly. Words like "always," "never," "I prefer," "from now on," "I like it when," or "don't do that."
+
+**What to look for:** Direct instructions about how you want things done, even casual ones.
+
+**Example:** "I prefer bullet points over numbered lists." "Don't use exclamation points in subject lines."
+
+### C. Decisions
+
+You made a decision that affects future work. Chose one option over another, set a deadline, established a rule for a project, or resolved an ambiguity.
+
+**What to look for:** Choices that should be recorded so Cowork doesn't re-ask the same question later.
+
+**Example:** "Let's go with the $5,000 savings target." "Cancel the gym membership, keep Spotify."
+
+### D. New Context
+
+You shared a fact about yourself, your work, or your world that Cowork didn't previously know. Contact details, schedules, relationships, project updates, or anything that changes how Cowork should approach future tasks.
+
+**What to look for:** Information that would help Cowork in a future session if it remembered it.
+
+**Example:** "My rent went up to $2,600 starting next month." "Sarah is my new manager."
+
+## Step 3: Filter Against What's Already Saved
+
+For each finding from Step 2, check whether it's already captured in the workspace files you loaded in Step 1. Skip anything that's already written down. Only surface genuinely new findings.
+
+## Step 4: Present Findings
+
+Present each finding in this format:
+
+```
+**[Number]. [What happened]**
+
+- **The rule/fact:** [Exact wording to save, written as a clear instruction or statement]
+- **Where it goes:** [File path and section name]
+- **Why:** [One sentence on why this matters for future sessions]
+```
+
+Group findings into two categories:
+
+**Recommend (apply unless you object):** Clear-cut findings where the right action is obvious.
+
+**Your call:** Findings where there's a judgment call or where you might want to phrase the rule differently.
+
+If there are no findings, say so: "Clean session. Nothing new to capture." Don't manufacture findings.
+
+## Step 5: Apply Approved Changes
+
+After you approve (all, some, or none), write the approved changes to the appropriate files. For each change, confirm what was written and where.
+
+**Important:** Never write changes without approval. Always present findings first and wait.
+````
+
+---
+
+## When to use it
+
+The short answer: **basically always, whenever you're working in Cowork or Claude Code with this folder open.** The Compendium isn't a separate mode you switch into — it's just the workspace Claude is already standing in, and the root files load at the start of every session.
+
+The habit to build is small — each is just a "yes" to a proposal Claude makes:
+
+- Correct Claude → let the correction stick as a **rule**.
+- Make a decision → let it be **recorded**.
+- Reach a synthesis worth keeping → let it become a **page**.
+
+None of it is extra work. The system does the filing; you just approve where things land.
+
+---
+
+## Getting started — three on-ramps
+
+You don't have to build this all at once, and you don't have to start from nothing.
+
+- **On-ramp 1 — From scratch.** Point Cowork at an empty folder and hand Claude this guide. It creates the scaffolding, then interviews you — your domains of work, a few key people, starter preferences, a first voice pass. Block a real half-hour; it's a conversation, not a form.
+- **On-ramp 2 — You have documents.** Drop notes, reports, or past emails into `raw/` and ask Claude to **ingest** them. It proposes wiki pages and builds your library from material you already have. Fastest way to a *useful* Compendium — it starts full, not empty.
+- **On-ramp 3 — You have a system.** Point Claude at your existing notes and ask it to map your structure into the three buckets — behavior, facts, knowledge — leaving your sources untouched in `raw/`. The Compendium becomes the layer that makes your existing notes *legible to Claude*.
+
+```
+   FROM SCRATCH          HAVE DOCUMENTS           HAVE A SYSTEM
+   Claude scaffolds      drop files in raw/,      point Claude at it;
+   the folders and       ask Claude to ingest;    it maps your notes
+   interviews you        it proposes pages        into rules / facts /
+        │                you approve              knowledge; sources
+        ▼                      ▼                  stay untouched
+   empty but tidy        full and useful fast          ▼
+        └──────────────────────┴────────▶ a living Compendium
+```
+
+Whichever ramp you take, the destination is the same: a workspace Claude reads before it acts and writes to as you go.
+
+---
+
+## A starter kit and first prompts
+
+If you'd rather not hand-build the root files, the Cowork Toolkit this system is built on publishes ready-to-use starter templates. Drop them into your root folder and you've skipped past the scaffolding entirely. The kit includes:
+
+- **`CLAUDE.md`** — the behavioral constitution: the two-test "where does this go?" rule, starter preferences, and an empty routing map.
+- **`MEMORY.md`** — a facts template with Active Projects and Core Memory sections.
+- **`voice-principles.md`** — the voice file the extraction prompt above fills in.
+- **`session-audit.skill`** — the end-of-session capture routine, ready to install.
+
+Once the root files are in place, here are two **first moves** — each tells Claude to follow the *Creating New Workstations* instructions already in your root `CLAUDE.md`, then fills the new workstation from your real material. Same three steps for any channel — Slack, LinkedIn, a client workstation.
+
+**Spin up an Email workstation (and learn your email rules from your sent folder):**
+
+```
+Create a workstation called Email HQ following the workstation creation instructions in my root CLAUDE.md. Then connect to my Gmail and populate the Editorial Rules by analyzing my sent emails from the last 4 weeks.
+
+Step 1: Create the workstation. Follow the "Creating New Workstations" instructions in my root CLAUDE.md. Create the Email HQ folder with CLAUDE.md, MEMORY.md, and an Email HQ Resources subfolder. Set the Identity to: "You are [my name]'s email strategist and drafting partner."
+
+Step 2: Scan my sent emails and populate Editorial Rules. Search my Gmail sent folder for the last 4 weeks. Extract only email-specific patterns not already covered by my root voice principles: my default greeting, my default sign-off, how I adjust formality by recipient type (2-3 concrete observations), and any recurring conventions ("Thanks" vs. "Thank you," bullet vs. prose). Do not restate anything already in my root voice principles. Add these to the Editorial Rules section of Email HQ/CLAUDE.md.
+
+Step 3: Add the routing entry. Add a row to my root CLAUDE.md routing table: "Email HQ | ...need to draft, reply to, or review any email."
+
+When done, show me what you found and what you wrote to each file.
+```
+
+**Spin up a Personal Finances workstation (and build a spending tracker from statements you drop in):**
+
+```
+Create a workstation called Personal Finances following the workstation creation instructions in my root CLAUDE.md. Then use the credit card statements I've dropped into this folder to build me a spending tracker.
+
+Step 1: Create the workstation per the "Creating New Workstations" instructions in my root CLAUDE.md — Personal Finances folder with CLAUDE.md, MEMORY.md, and a Personal Finances Resources subfolder.
+
+Step 2: Build a master spending tracker spreadsheet in Personal Finances Resources called "Personal Spending Tracker.xlsx" with tabs for: Transactions (every transaction, each categorized with a reasonable taxonomy — Food &amp; Dining, Travel, Shopping, Subscriptions &amp; Software, Transportation, Groceries, Entertainment, Health, Utilities, Housing, Transfers, Other; flag anything unsure for manual review rather than guessing), Yearly Summary, Monthly Summary, and Category Taxonomy.
+
+Workshop the output — the first pass won't be perfect. Show me the category distribution so I can spot misclassifications. When I correct you, remember the corrected mapping so future imports get it right automatically.
+```
+
+### Where to get it
+
+- **Cowork Toolkit** — Jeff Su's free email course to set up a Claude Cowork workspace, including the downloadable starter files above: [coworkacademy.ai/toolkit](https://coworkacademy.ai/toolkit)
+- **jeffsu.org** — templates, prompts, and workflows the HQ half of this system is based on: [jeffsu.org](https://www.jeffsu.org/)
+- **Karpathy's LLM-Wiki** — the compounding knowledge-wiki pattern (the Ingest / Query / Lint half): [the original gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
+
+*Starter templates and the two prompts above are from Jeff Su's Cowork Toolkit.*
+
+---
+
+## Why it pays off over time
+
+The value isn't in any single session — it's in the slope. Early on it can feel like you're spending time tidying instead of working: adding a rule here, approving a page there. That's the tax, and it's front-loaded.
+
+```
+   usefulness
+      ▲
+      │                                        ______  month 6: mostly stable.
+      │                                  _____/        Claude pulls the right
+      │                            _____/              page before you ask.
+      │                      _____/  ← week 6: it clicks.
+      │                _____/
+      │          _____/
+      │    _____/
+      │ __/  ← week 1: the tax (setup effort).
+      └────────────────────────────────────────────▶  time
+```
+
+Around the six-week mark it flips. Claude starts to:
+
+- Surface a relevant page **before you think to ask**.
+- Apply a preference you'd forgotten you set.
+- Catch that a new fact contradicts an old one.
+
+The rules you wrote in month one still work in month six; the knowledge you filed in spring is still on the shelf in fall. At work, that's the difference between an assistant you re-brief every morning and one that **already knows your accounts, your people, your standards, and your voice** — and gets a little sharper every week.
+
+---
+
+## A note on the advanced layers
+
+Once the core is humming — usually a couple of weeks in — there are optional layers you can add:
+
+- **Skills** — named routines you trigger by name (the session audit is one).
+- **Scheduled tasks** — routines that run on their own on a cadence, producing a recurring deliverable without you asking.
+
+Neither is worth building on day one — speculative automations tend to become shelfware. The rule of thumb: when you've done the same thing by hand **three times**, that's the moment to turn it into a skill. Until then, the core system is the whole game.
+
+---
+
+## Hand this to your Claude
+
+The friendliest way to learn this system is to let Claude teach it to you against your own work. Open Cowork or Claude Code, point it at a folder, and paste in:
+
+&gt; *"Read this document top to bottom, then walk me through setting up my own Compendium. Ask me what you need — don't assume."*
+
+The system is opinionated on purpose: it will ask you "where does this go?" and "should I file this?" more than a blank chat ever would. That friction is the feature — it's what turns scattered conversations into a workspace that compounds.
+
+---
+
+*This system merges two publicly documented patterns: a three-level workspace hierarchy with behavioral memory and routing (from Jeff Su's Cowork Toolkit) and an LLM-maintained knowledge wiki with Ingest / Query / Lint operations (from Andrej Karpathy's LLM-Wiki). Everything above is a plain-English walkthrough of how they fit together in daily use.*
+</pre>
+    </div>
+    <p class="muted">The system is opinionated on purpose: it will ask "where does this go?" and "should I file this?" more than a blank chat ever would. That friction is the feature — it's what turns scattered conversations into a workspace that compounds.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>This system merges two publicly documented patterns: a three-level workspace hierarchy with behavioral memory and routing (from Jeff Su's Cowork Toolkit) and an LLM-maintained knowledge wiki with Ingest / Query / Lint operations (from Andrej Karpathy's LLM-Wiki). Everything above is a plain-English walkthrough of how they fit together in daily use.</p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeBtn');
+    var label = document.getElementById('tLabel');
+    var icon = document.getElementById('tIcon');
+    var sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+    var moon = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+    function apply(t) {
+      root.setAttribute('data-theme', t);
+      label.textContent = t === 'dark' ? 'Dark' : 'Light';
+      icon.innerHTML = t === 'dark' ? moon : sun;
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('compendium-theme'); } catch (e) {}
+    if (!saved) {
+      saved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    apply(saved);
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try { localStorage.setItem('compendium-theme', next); } catch (e) {}
+    });
+  })();
+</script>
+<script>
+  (function(){
+    var b=document.getElementById('copyDoc'), pre=document.getElementById('fulldoc');
+    if(!b||!pre) return;
+    b.addEventListener('click', function(){
+      var t=pre.textContent;
+      function done(){ b.textContent='Copied \u2713'; b.classList.add('done'); setTimeout(function(){ b.textContent='Copy all'; b.classList.remove('done'); }, 1800); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(done).catch(function(){ fallback(); });
+      } else { fallback(); }
+      function fallback(){ var r=document.createRange(); r.selectNodeContents(pre); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); done(); }
+    });
+  })();
+</script>
+</body>
+</html>
