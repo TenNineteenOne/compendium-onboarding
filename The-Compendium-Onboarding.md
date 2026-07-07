@@ -570,6 +570,8 @@ The friendliest way to learn this system is to let Claude teach it to you agains
 
 > *"Read this document top to bottom, then walk me through setting up my own Compendium. Ask me what you need — don't assume."*
 
+**Even better — hand Claude the build kit.** This document is the *explainer* (the "why"). Its companion, **`SETUP-KIT.md`**, is the *builder*: a step-by-step setup procedure with every template embedded verbatim — the CLAUDE.md constitution, MEMORY.md, voice-principles.md, and the session-audit skill — plus the instruction to interview you first. To actually construct the system, hand Claude `SETUP-KIT.md` and say: *"Set up my Compendium using this kit. Read the whole thing first, then interview me and build it step by step."*
+
 The system is opinionated on purpose: it will ask you "where does this go?" and "should I file this?" more than a blank chat ever would. That friction is the feature — it's what turns scattered conversations into a workspace that compounds.
 
 ---

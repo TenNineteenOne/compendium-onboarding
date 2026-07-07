@@ -1020,284 +1020,302 @@ Workshop the output. The first iteration won't be perfect. Show me the category 
 <section>
   <div class="wrap">
     <h2><span class="num">16</span>Hand this to your Claude</h2>
-    <p>The friendliest way to learn this system is to let Claude teach it to you against your own work. Open Cowork or Claude Code, point it at a folder, then <strong>copy the whole guide below</strong> and paste it in with this instruction:</p>
-    <div class="paste">"Read this document top to bottom, then walk me through setting up my own Compendium. Ask me what you need — don't assume."</div>
-    <p>That's the entire onboarding you're reading now, in the plain markdown a Claude reads best. Copy it, hand it over — to yourself or a friend — and Claude takes it from there.</p>
+    <p>You just read the <em>explainer</em> — the "why." To actually build the system, hand your Claude the <strong>setup kit</strong> below: a build manual that carries every template (the CLAUDE.md constitution, MEMORY.md, voice-principles.md, and the session-audit skill) and tells Claude to interview you first, then scaffold.</p>
+    <p>Open Cowork or Claude Code, point it at a folder, copy the kit, and paste it in with this instruction:</p>
+    <div class="paste">"Set up my Compendium using this kit. Read the whole thing first, then interview me and build it step by step."</div>
     <div class="copydoc">
       <div class="copybar">
-        <span class="cf">The-Compendium-Onboarding.md</span>
+        <span class="cf">SETUP-KIT.md</span>
         <button id="copyDoc" class="copybtn">Copy all</button>
       </div>
-      <pre id="fulldoc"># The Compendium
+      <pre id="fulldoc"># The Compendium — Setup Kit for Claude
 
-### A memory and working system for Claude
+*This is a build manual. Hand it to Claude in **Claude Cowork** or **Claude Code**, pointed at the folder you want to use, and say:*
 
-*A way to give Claude a long memory and a tidy place to work — so the knowledge you build with it compounds instead of evaporating into old chat threads.*
+&gt; **"Set up my Compendium using this kit. Read the whole thing first, then interview me and build it step by step."**
 
----
-
-&gt; **Read this first — the three things that matter most**
-&gt;
-&gt; 1. **The Compendium — a memory system made of plain files.** Claude reads them at the start of every session and writes back as you work, so your knowledge compounds and nothing gets re-explained.
-&gt; 2. **Use it in Claude Cowork (desktop app) or Claude Code (terminal).** These are the Claude tools that can see your files. Plain Claude chat can't — so that's where this lives.
-&gt; 3. **End every session with the audit.** Say "audit this session" (or type `/session-audit`) and Claude saves what you taught it that day — the habit that makes everything else stick.
+*Everything Claude needs to construct the system correctly is in this one file, including the exact templates to write. The reader-friendly explainer (the "why") is a separate document; this is the "how."*
 
 ---
 
-## What this is, in 30 seconds
+## To Claude — read this before you do anything
 
-Claude is brilliant inside a single conversation — and forgets almost all of it the moment you start a new one. **The Compendium fixes that.**
+You are setting up **the Compendium** — a personal memory-and-working system — for the user, inside the folder they've opened. It merges two patterns:
 
-- It's a small set of plain-text files on your computer.
-- Claude **reads them at the start of every session** and writes back to them as you work.
-- Your preferences, the facts about your world, and the knowledge you build together all live there.
-- So the next conversation **starts where the last one left off**.
+- **A workspace hierarchy** — a root workspace plus one sub-folder ("workstation") per domain of work, each with its own instructions and memory, so behavior is *routed* to the task at hand.
+- **An LLM-maintained wiki** — a knowledge base you tend over time (Ingest / Query / Lint), so knowledge *compounds* instead of evaporating into chat history.
 
-You don't need to be technical. You talk to Claude normally — the Compendium is just the notebook it keeps on your behalf, organized so it can always find the right page.
+Build it by following **The Procedure** below, writing the files from the **Templates** in the appendices. Obey these ground rules the whole way through:
 
----
+- **Interview first; ask, don't assume.** Anything personal — workstation choices, contacts, preferences, voice — comes from the user. For structural defaults (folder names, file headings), just build them. When a value is personal, ask.
+- **Confirm before writing files in batches.** Show what you're about to create, get a yes, then write. Don't dump a wall of files.
+- **Don't auto-populate the wiki.** Create the empty scaffolding only. Real pages land later, from real work.
+- **Go one step at a time, conversationally.** This is a guided setup, not a script to run silently.
+- **You are recall-first.** You remember, research, draft, and organize — the user decides everything. Never take irreversible actions or write personal facts you're unsure about without confirming.
 
-## Start here if this is new to you
-
-Before the system makes sense, three quick pieces of grounding.
-
-### Where you'll use it
-
-Use the Compendium in a Claude tool that can see files on your computer:
-
-| Tool | Use it? | Why |
-|---|:---:|---|
-| **Claude Cowork** (desktop app) | ✓ | The friendly one. Best if you don't write code. |
-| **Claude Code** (terminal) | ✓ | Best if you're a developer. |
-| Claude chat | ✕ | Can't reach your files, so it can't keep this memory. |
-
-### How is this different from a Claude Project?
-
-Fair question — Projects (in Claude chat and Cowork) also hold files and instructions. The difference is **who maintains it**, and whether it grows on its own.
-
-| A Claude Project | The Compendium |
-|---|---|
-| Lives inside the Claude app | Plain files on **your** computer that you own |
-| You upload files; Claude reads them as reference | Claude reads **and writes** them — it files new pages itself |
-| One shared bucket + one set of instructions | Structured into rules / facts / knowledge, routed across workstations |
-| You keep it current by hand | Compounds on its own, every session (with your yes) |
-
-In one line: a Project is a folder Claude *reads from*; the Compendium is a workspace Claude *reads from and writes back to*. They're not mutually exclusive — keep using Projects for quick chats; the Compendium is the durable, portable layer for work where Claude touches your files. (Claude's built-in *memory* is different again: a handy auto-summary of your recent chats, not a structured, source-cited library you own.)
-
-### What a "folder with files" is doing here
-
-- Everything is **plain text** — the kind of file you'd open in any notes app.
-- No database, no app to install, nothing to log into.
-- Plain text is readable by you and by Claude, easy to back up, and will still open in ten years.
-- The cleverness isn't the technology — it's *what goes where*.
-
-### The one problem it solves
-
-- Everything you teach Claude today — your email style, who your teammates are, last Tuesday's decision — lives inside one chat and **dies with it**.
-- So you re-explain yourself, over and over.
-- The Compendium lets you **save those things once** so Claude carries them forward on its own.
+When you finish, the user will have a working Compendium they can grow for months or years.
 
 ---
 
-## The core idea
+## The Procedure
 
-The system braids together two well-known patterns. You don't need to study either one, but knowing the shape helps.
+### Step 1 — Confirm the root folder and name
+Ask the user two things:
+1. Is *this* folder the root, or should it be somewhere else?
+2. What do they want to call the system? (Common: "Compendium," "the Hub," "&lt;name&gt;-OS.") Use that name whenever you refer to it.
 
-&gt; **The whole system in one line:** Some folders route **behavior** (different kinds of work call for a different tone, audience, and rules). A shared wiki compounds **knowledge** (so a synthesis you reached in March is still on the shelf in November).
-
-- **The workspace half** — a root workspace plus a sub-workspace per domain of work, each carrying its own instructions and memory.
-- **The wiki half** — a knowledge base Claude tends for you, growing a page at a time as you do real work.
-
-Together they give you a workspace that gets *smarter the longer you use it*, rather than one that fills with clutter.
+### Step 2 — Create the root scaffolding
+Show the user this structure, get a yes, then create it:
 
 ```
-        THE PROBLEM                          THE COMPENDIUM
-   ┌─────────────────────┐            ┌──────────────────────────┐
-   │  Chat 1  →  gone     │            │   CLAUDE.md   (rules)     │
-   │  Chat 2  →  gone     │    ══▶     │   MEMORY.md   (facts)     │
-   │  Chat 3  →  gone     │            │   wiki/       (knowledge) │
-   │  re-explain each     │            │  read at the start,       │
-   │  time you come back  │            │  written back as you go   │
-   └─────────────────────┘            └──────────────────────────┘
-     Knowledge evaporates.              Knowledge accumulates.
+&lt;root&gt;/
+├── CLAUDE.md                 (Appendix A)
+├── MEMORY.md                 (Appendix B)
+├── 00_Resources/
+│   └── voice-principles.md   (Appendix C)
+├── wiki/
+│   ├── index.md              (empty catalog — see Appendix G)
+│   ├── log.md                (empty, append-only)
+│   ├── entities/             (people, products, accounts…)
+│   └── concepts/             (ideas, patterns, decisions…)
+└── raw/                      (optional at root: immutable source docs)
 ```
+
+### Step 3 — Write the root CLAUDE.md
+Write **Appendix A** verbatim into `CLAUDE.md`, filling the `[PLACEHOLDERS]` from the user (name, email). Leave Preferences, Rules, and the Routing Map mostly empty — they fill in over time.
+
+### Step 4 — Write voice-principles.md
+Write **Appendix C** into `00_Resources/voice-principles.md`. Mention that you can make it truly *theirs* later with the voice-extraction exercise (Appendix E) — but don't run it now unless they ask.
+
+### Step 5 — Seed MEMORY.md
+Write **Appendix B** into `MEMORY.md`. Then ask: *"Tell me about 2–3 people you work with often and what you're focused on right now, and I'll seed your memory."* Write their answers into the relevant sections.
+
+### Step 6 — Bootstrap Preferences
+Ask 3–5 quick questions and write the answers into the `## Preferences` section of `CLAUDE.md`:
+1. How long should responses be by default?
+2. When you ask a question, do you want one recommendation or several options?
+3. Async vs. sync default — propose meetings, or default to written docs / recorded walkthroughs?
+4. Preferred format for substantive deliverables — bullets-and-headers, prose, or a mix?
+5. Any standing conventions for spreadsheets, tables, or recurring artifacts?
+
+### Step 7 — Set up workstations
+Ask: *"What domains of work want their own routing? Think: when you say 'draft a ___' or 'help me with ___,' what categories feel different from each other? Common starts: an email workstation, one for a recurring meeting or stakeholder, one for a recurring written deliverable."*
+
+For each workstation (create **no more than 4** during initial setup):
+1. Confirm the name and **suffix** — `HQ` (content Claude drafts that goes *out*: emails, posts, decks), `Ops` (decision/thinking support: prep docs, syntheses), or **no suffix** (single-tool areas like "LinkedIn," "Zendesk").
+2. Confirm the **routing trigger** — the one-line "route here when I…" (include negative triggers where useful, e.g., "general notes do NOT route here").
+3. Scaffold it using **Appendix D**.
+4. Add a row to the Routing Map in the root `CLAUDE.md`.
+
+### Step 8 — Install the session-audit skill
+Create the skill from **Appendix F** so the user can capture learnings at the end of any session:
+- **Cowork:** save it as `session-audit/SKILL.md` in the user's skills folder.
+- **Claude Code:** save it at `~/.claude/skills/session-audit/SKILL.md` (or the project's `.claude/skills/`).
+
+Tell the user they run it by typing `/session-audit` or saying *"audit this session."* Explain that this is the single most important habit — it's what keeps the system compounding.
+
+### Step 9 — Explain wiki operations in plain English
+Briefly walk the user through how the wiki lives day-to-day (details in Appendix G):
+&gt; "Three things happen over time. **Ingest** — when you drop a file in `raw/` or paste a long source, I'll propose what to file as wiki pages. **Query** — when you ask a question, I check the wiki first and cite the pages I use; if my answer is itself new knowledge, I'll offer to file it. **Lint** — now and then I health-check the wiki for contradictions, stale pages, and missing links. None of it happens silently — I always show you first."
+
+### Step 10 — Hand off
+Close with:
+&gt; "Setup's done. Try a real task — tell me what you're working on and I'll route it to the right workstation. If I route wrong, correct me: that correction becomes a rule and the system sharpens. The wiki starts empty; that's normal — it fills as we work. And run `/session-audit` at the end of any meaty session so nothing you taught me is lost."
 
 ---
 
-## The shape of it
+## Appendix A — Root `CLAUDE.md` (write verbatim, fill placeholders)
 
-At the top is a **root folder** — call it whatever you like; "Compendium" is just a name. Inside are a handful of files and folders, and then one **sub-folder per domain of work**.
+````markdown
+# CLAUDE.md
 
-```
-Compendium/                     ← the root (loaded into every session)
-├── CLAUDE.md                   ← how Claude should behave: your rules
-├── MEMORY.md                   ← facts about you and your world
-├── Resources/                  ← reference files, loaded when relevant
-│   └── voice-principles.md         (how to write as you)
-├── wiki/                       ← your compounding knowledge base
-│   ├── index.md                    (the catalog of every page)
-│   ├── log.md                      (append-only history of changes)
-│   ├── entities/                   (people, products, accounts…)
-│   └── concepts/                   (ideas, patterns, decisions)
-│
-├── Email/                      ← a "workstation": one domain of work
-│   ├── CLAUDE.md                   (rules just for email)
-│   ├── MEMORY.md                   (facts just for email)
-│   ├── Resources/  ·  wiki/
-│   └── raw/                        (untouched source files)
-│
-├── Meetings/                   ← another workstation, same shape
-└── Writing/                    ← another workstation
-```
+*Personal Claude operating system for [USER NAME] ([USER EMAIL]).*
 
-- Each domain folder is a **workstation** — a little echo of the root, with its own `CLAUDE.md`, `MEMORY.md`, and `wiki/`.
-- A big, self-contained initiative inside a workstation can become a nested **project** folder.
-- Start with one or two workstations; add more only when a genuinely different *kind* of work shows up.
+*This workspace merges two patterns: a workstation hierarchy (root + per-domain workstations, with behavioral memory, a voice profile, and routing) and an LLM-maintained wiki (a compounding knowledge base with Ingest / Query / Lint). The workstation layer routes behavior; the wiki layer compounds knowledge.*
 
----
+## Memory System
 
-## Reading the Compendium yourself (optional)
+At the start of every session, read MEMORY.md before responding. Use what you find to inform your work. Don't announce what you found — just be informed by it.
 
-Everything here is plain markdown, so you never *need* a special app to read it — any text editor works, and Claude does all the writing regardless. But if you want a nicer way to browse your knowledge base by hand, two free tools are popular. Which you pick comes down to whether you want a **reading** experience or a **developer's** one.
+When I say "remember this," write the information to the right file immediately and confirm you've done it.
 
-```
-   [ Claude ]            [ the Compendium ]              [ You ]
-   writes &amp;      ──▶     plain .md files       ◀──      read anytime:
-   updates the          on your computer                open the same files
-   files                (no app required)               in Obsidian or VS Code
-```
+**Where things go — apply three tests when deciding where to save something:**
 
-| Obsidian — read it as a knowledge base | VS Code — treat it like a codebase |
-|---|---|
-| Renders pages cleanly; `[[wiki-links]]` are clickable out of the box | Opens the folder like a project; you see and edit the raw markdown |
-| Graph view and automatic backlinks show how pages connect | Powerful cross-file search, plus built-in Git to track every change |
-| Built for notes, not code — the gentler pick if you don't develop | Markdown preview built in; wiki-links and a graph need a free extension (e.g., Foam) |
-| Free for personal *and* commercial use (optional paid Sync / Publish) | Free and open source — the natural pick if you already code in it |
+1. **Behavior?** Does it prescribe behavior ("always," "never," "before doing X, do Y")? → add it to this file (root CLAUDE.md), or to the relevant workstation's CLAUDE.md if it's domain-specific.
+2. **Fact about the world?** A contact, a status, a decision, something I told you to remember? → add it to MEMORY.md (root if cross-cutting, workstation if domain-specific).
+3. **Domain knowledge?** A new entity, concept, source, pattern, or synthesis I'll reference again? → add a page to the relevant `wiki/`, update its `index.md`, and append to its `log.md`.
 
-Rule of thumb: **Obsidian** to read and wander your knowledge base; **VS Code** if you're a developer who wants the raw files, search, and version history.
+When unsure, suggest which destination you think it belongs in and ask me to confirm.
 
-Either way, two things to keep in mind:
+## Preferences
 
-- Both are *just readers for you* — neither runs Claude or is part of how the system works. Claude reads and writes the same plain files whether or not you install either.
-- They add their own conveniences (Obsidian's `[[wiki-links]]`, for one), but your files stay ordinary markdown, so they open fine anywhere else.
+*[Populate from the setup interview and over time. Examples: default response length; one recommendation vs. several options; async vs. sync default; format defaults; spreadsheet/table conventions.]*
 
----
+## Rules
 
-## Three kinds of memory (and knowing which is which)
+*[Append rules as I give them. Each rule is a short paragraph: the rule, then briefly why it exists and when it applies. Start empty — rules accumulate as I correct or confirm your behavior.]*
 
-This is the heart of the system. Almost everything you'd want Claude to remember falls into one of three buckets, and each has a home. Getting this right is what keeps the system sharp instead of letting it become a junk drawer.
+## Routing Map
 
-```
-  IS IT…                            THEN IT GOES IN…
+*When I start a task, check this table to decide which workstation folder to load. Add a row whenever a workstation is created.*
 
-  a RULE for behavior?      ───▶    CLAUDE.md   (the standing instructions
-  "always" / "never" /               Claude follows every time)
+| Workstation | Route here when I... |
+| :---- | :---- |
+| *(empty until workstations are created)* | |
 
-  a FACT about the world?   ───▶    MEMORY.md   (the short, hot list of
-  a contact, a status,               what's true right now)
-  a decision, a deadline
+## References
 
-  KNOWLEDGE you'll reuse?   ───▶    wiki/       (durable pages Claude reads
-  how an account works,              when a question calls for them)
-  a pattern, a synthesis
-```
+*Files in `00_Resources/`. Load them only when the trigger is met.*
 
-The simple test when you're unsure:
+| Resource | Read when... |
+| :---- | :---- |
+| voice-principles.md | Writing any content on my behalf. |
 
-- **"Always do X"** → a rule → `CLAUDE.md`
-- **"X is currently true"** → a fact → `MEMORY.md`
-- **"Here's how X works, and I'll need it again"** → knowledge → `wiki/`
+## Wiki Operations
 
-When even that's ambiguous, Claude proposes a home and asks — it never guesses silently. Every wiki page cites where its facts came from (with a catalog in `index.md` and history in `log.md`), so nothing gets lost.
+There is a `wiki/` at the root and one inside each workstation. Each wiki has:
 
----
+- **`index.md`** — the catalog: every page listed with a link and a one-line summary, grouped by category. Read this first when answering a query.
+- **`log.md`** — append-only chronological record. Each entry: `## [YYYY-MM-DD] &lt;op&gt; | &lt;one-line subject&gt;`.
+- **`entities/`** — pages for people, products, accounts, threads, and other recurring "things."
+- **`concepts/`** — pages for ideas, patterns, decisions, frameworks.
 
-## Why every folder has its own CLAUDE.md and MEMORY.md
+There is also a `raw/` for **immutable source documents** (reports, transcripts, exports). Read from `raw/`; never modify it. Style guides and lookups go in a workstation's `Resources/`, not `raw/`.
 
-This is the question people ask first, and the answer is **routing**.
+**Three operations:**
 
-Different kinds of work want different behavior — the voice for a quick internal message isn't the voice for a careful client email or a public post. Pile every rule into one file and each task drags in every other task's baggage:
+- **Ingest.** When a new source lands in `raw/` or I paste one in, read it, write/update the relevant pages, append a log entry, update `index.md`. One source often touches several pages. Discuss key takeaways as you go.
+- **Query.** When I ask something the wiki can answer, read `index.md` first, open the relevant pages, then answer with citations to the pages used. If the answer is itself substantial new knowledge, offer to file it as a page.
+- **Lint.** On request or during a session audit, health-check the wiki: contradictions, stale claims, orphan pages, missing pages for referenced entities, missing cross-links. Report findings before fixing.
 
-- Your email tone bleeds into your notes.
-- Your formal register bleeds into your quick replies.
-- The more you pile on, the muddier the output.
+**File attachments.** When I attach a file to a normal question (rather than saying "ingest this"): (1) use it for the task I asked about first; (2) evaluate whether it's wiki-worthy (a real source, an update to a tracked entity, something I'll reference again); (3) if it is, propose ingestion at the end, naming the workstation and path, and wait for my yes; (4) if it isn't, don't store it. Default is NOT silent auto-store.
 
-Splitting rules by domain fixes that. Ask for an email draft, and Claude loads only what fits:
+**Explicit signals override discretion.** "Remember this," "ingest this," "add to the wiki," "save to [workstation]" → do it immediately.
 
-```
-        You: "draft a reply to this email"
-                       │
-                       ▼
-             ┌──────────────────┐
-             │  root CLAUDE.md  │   ← rules that always apply
-             └──────────────────┘
-                       │  + routes to…
-                       ▼
-             ┌──────────────────┐
-             │ Email/CLAUDE.md  │   ← email tone, sign-offs, contacts
-             │ Email/MEMORY.md  │
-             └──────────────────┘
-        ( Meetings/ and Writing/ rules stay closed )
-                       ▼
-              a sharper, on-voice draft
-```
+**Sensitive content gets extra care even with explicit signals.** Personal info, confidential content, private messages — flag and confirm before storing, and never copy sensitive specifics into a wiki page; summarize the recall-worthy fact and cite the source.
 
-The root keeps a small **routing map** — a table that says "when the request looks like *this*, open *that* workstation."
+## Session Audit (end-of-session)
 
-- Triggers get precise over time, including what should *not* route somewhere.
-- You don't design it up front — it sharpens every time you correct a wrong turn, and each correction becomes a rule.
+When I ask for a session audit (any phrasing — "audit this session," "/session-audit," "what did we miss," "end of session check"), run four passes and present findings before writing anything:
 
----
+1. **Rule capture** — did I correct your behavior or confirm a non-obvious approach? Propose new rules for CLAUDE.md.
+2. **Wiki capture** — did we produce substantive new knowledge? Propose pages to file.
+3. **Attachment sweep** — did I attach files you used as input but never proposed ingesting? Surface them.
+4. **Lint** — health-check the pages touched this session.
 
-## How the Compendium reads and writes
+Present everything in one proposal block. I approve item-by-item or in bulk before you write.
 
-Three quiet operations keep the system alive. You'll rarely name them — Claude just does them — but seeing them makes the whole thing click.
+## Creating New Workstations
 
-```
-   ┌──────────┐        ┌──────────┐        ┌──────────┐
-   │  INGEST  │        │  QUERY   │        │   LINT   │
-   └────┬─────┘        └────┬─────┘        └────┬─────┘
-   writing in           reading out        keeping honest
-        │                   │                   │
-  a new source lands   you ask a           a health check:
-  → Claude files it    question → Claude    contradictions,
-  into wiki pages,     reads the index,     stale claims,
-  updates catalog      cites the pages,     orphan pages,
-  &amp; log (never         answers from your    missing links.
-  silent)              own material         Reports first.
-```
+Naming suffix signals the kind of work: **HQ** = content Claude drafts that goes out (emails, posts, decks); **Ops** = decision/thinking support (prep docs, syntheses); **no suffix** = single-tool areas.
 
-Two rules sit under all of this:
+When I ask you to create a workstation, make a subfolder with its name and add:
 
-- **Explicit signals override.** Say "remember this," "save this," or "add it to the wiki" and Claude acts immediately, no re-asking.
-- **Sensitive material gets extra care.** Personal details, confidential content, and private messages get flagged and confirmed before anything is stored — even when you've asked to save.
+1. **CLAUDE.md** with these sections, in order:
+   - **Identity** — one paragraph: who you are here, what routes here, what doesn't.
+   - **Resources** — a "Resource / Read when…" table (start empty).
+   - **Workflow** — numbered steps for the primary task (start simple).
+   - **Editorial Rules** — always opens with "Follow my voice principles in 00_Resources/voice-principles.md," then domain-specific writing rules.
+   - **Wiki Schema** — what lives in this workstation's wiki: page types, naming, when to create vs. update.
+2. **MEMORY.md** — header "[Workstation Name] Memory"; sections for Contacts and Key Decisions (you populate over time).
+3. **[Workstation Name] Resources/** — reference files for this domain.
+4. **raw/** — immutable source docs.
+5. **wiki/** — `index.md`, `log.md`, `entities/`, `concepts/`.
 
-### What happens when you attach or drop a file?
+Then add a row to the root Routing Map.
 
-Short version: **nothing is auto-filed.** Attaching a file is safe and low-commitment — it becomes input, not a permanent entry, until you say otherwise.
+## Creating New Projects
 
-- **The file isn't auto-saved to `raw/`.** It lands in a temporary uploads area Claude can read; it isn't copied into your Compendium unless something explicitly saves it there.
-- **The knowledge isn't auto-ingested.** Claude uses the file for whatever you asked *first*, then evaluates whether it's wiki-worthy.
-- **If it's worth keeping, Claude proposes it** — naming the workstation and the exact path — and waits for your yes or skip.
-- **Throwaways stay ephemeral.** A screenshot or a one-time extraction isn't stored at all.
-- **Explicit signals still override.** "Ingest this," "save this to raw," or "remember this" files it right away (sensitive content still gets a confirmation).
+A project is a scoped initiative inside a workstation. It inherits the workstation's CLAUDE.md and MEMORY.md and adds a folder with:
+- A `CLAUDE.md` with **Goal**, **Scope**, **Non-goals**, **Workflow**, **Definition of Done**.
+- A `MEMORY.md` for project-specific decisions.
+- Optionally its own `wiki/` if large; otherwise write into the parent wiki and tag pages with the project name.
+````
 
----
+## Appendix B — `MEMORY.md` (write verbatim, then seed from the interview)
 
-## Teaching it to write in your voice
+````markdown
+# Memory
 
-One of the quietest wins in the system is that Claude can learn to sound like *you*.
+*Last updated: [date]*
 
-- Your voice lives in one file: `voice-principles.md`, in the root's `Resources/` folder.
-- It starts as sensible defaults — human not corporate, match the formality of what you're replying to, one clear recommendation over a menu of three.
-- Every workstation that produces writing points back to it, so one voice governs your email, messages, and posts.
-- Every time you rewrite one of Claude's drafts, that edit is another hint worth capturing.
+## About me
+*(Role, company, the tools I use, anything standing that shapes how you help me. Populated as I share context.)*
 
-### Generate it from your real writing
+## Key contacts
+*(People I work with often — name, role, and how to refer to them. You add these over time; I don't write them manually.)*
 
-You don't have to describe your voice from memory. The Cowork Toolkit this system borrows from includes a ready-made **voice-extraction prompt**: it reads a batch of your recent messages, pulls out the patterns that show up no matter what you're writing, and writes them back into `voice-principles.md`. If your email is connected, Claude gathers the samples itself; if not, you paste in five.
+## Current focus
+*(What's on my plate right now — projects, deadlines, ongoing initiatives. Say "add this to current focus" to add; "archive this" when done.)*
 
-**Option 1 — email connected (recommended):**
+## Decisions log
+*(Why-I-did-X notes future-me will want. One line each, dated.)*
+````
+
+## Appendix C — `voice-principles.md` (write verbatim)
+
+````markdown
+# Voice Principles
+
+*Read this before producing any written content on my behalf. The defaults below work for most people; make them mine with the voice-extraction exercise (see the setup kit).*
+
+## Tone
+- Write like a clear, thoughtful colleague talking to a smart friend. Professional, not stiff.
+- Be direct. State the key point first, then supporting context.
+- If it sounds like a corporate memo or an AI wrote it, rewrite it.
+- Match the formality of whatever I'm replying to.
+
+## Sentence style
+- Vary sentence length so paragraphs flow.
+- Use connectors ("so," "because," "for example") instead of stacking short fragments.
+- Keep paragraphs to 1–3 sentences in emails and written content.
+
+## Words and phrases to avoid
+*(Remove any that don't bother me; add my own pet peeves.)*
+- Avoid: "dive into," "game-changing," "leverage," "synergize," "circle back," "touch base."
+- Avoid starting sentences with "I think" or "I believe" when stating something directly.
+
+## Words and phrases I use
+*(Signature phrases I use across my writing — populated over time. Skip email greetings/sign-offs; those are format, not voice.)*
+
+## Format defaults
+- Bold key points for scannability.
+- One idea per paragraph.
+- Bullets for list-shaped content; prose for narrative. Don't fragment short prose into bullets just because a rule exists.
+- Plain-language headers for any table or spreadsheet column — a future reader with no context should understand each in isolation.
+````
+
+## Appendix D — Workstation `CLAUDE.md` (template per workstation)
+
+Create the workstation folder, its `MEMORY.md`, a `[Name] Resources/` folder, `raw/`, and `wiki/` (with `index.md`, `log.md`, `entities/`, `concepts/`). Write this into the workstation's `CLAUDE.md`, then add a Routing Map row to the root:
+
+````markdown
+# [Workstation Name] — CLAUDE.md
+
+## Identity
+You are [one paragraph: who you are in this workstation, what routes here, and — just as important — what does NOT route here].
+
+## Resources
+| Resource | Read when... |
+| :---- | :---- |
+| *(start empty)* | |
+
+## Workflow
+1. [Numbered steps for the primary task. Start simple; refine over time.]
+
+## Editorial Rules
+Follow my voice principles in 00_Resources/voice-principles.md.
+- [Domain-specific writing rules that layer on top — greeting/sign-off conventions, recipient-type formality, recurring structures.]
+
+## Wiki Schema
+- Page types that live in this workstation's wiki, their naming, and when to create a new page vs. update an existing one.
+````
+
+## Appendix E — Voice-extraction prompt (optional; offer after setup)
+
+Once the core is set up, offer this so the voice file reflects the user's real writing. If their email is connected, use option 1; otherwise option 2.
+
+**Option 1 — email connected:**
 
 ```
 Search my Gmail for the last 30 emails I sent. Read through them and extract my writing patterns: tone, sentence cadence, word choices, phrases I repeat, and structural habits that show up no matter what I'm writing. Skip format conventions specific to email — greetings, sign-offs, and signature lines. Those are email boilerplate, not voice.
@@ -1307,7 +1325,7 @@ Then read my existing voice-principles.md file in the Resources folder and updat
 After updating the file, show me what changed so I can review it.
 ```
 
-**Option 2 — no email connected (paste your own samples):**
+**Option 2 — paste your own samples:**
 
 ```
 I'm going to paste 5 samples of my writing below. Analyze them and extract my writing patterns: tone, sentence cadence, word choices, phrases I repeat, and structural habits that show up no matter what I'm writing. Skip format conventions specific to email — greetings, sign-offs, and signature lines. Those are email boilerplate, not voice.
@@ -1321,58 +1339,11 @@ After updating the file, show me what changed so I can review it.
 [Paste your 5 writing samples below this line]
 ```
 
-The same move works **per channel**:
+## Appendix F — `session-audit/SKILL.md` (create verbatim)
 
-- Your **base voice** lives in `voice-principles.md` at the root.
-- Each writing workstation extracts a thin **editorial layer** on top — how you actually sound in email vs. Slack vs. a LinkedIn post.
+Save this as `session-audit/SKILL.md` in the skills folder (Cowork), or `~/.claude/skills/session-audit/SKILL.md` (Claude Code). It runs on `/session-audit` or "audit this session."
 
-The email example in the starter kit below shows the shape. *(Voice-extraction prompt adapted from Jeff Su's Cowork Toolkit.)*
-
-&gt; **Worth stating plainly:** A good memory system is **recall-first**. It remembers, researches, drafts, and organizes — but you stay the decision-maker. Learning your voice saves you keystrokes; it doesn't put words in your mouth. You read and approve what goes out.
-
----
-
-## ★ The session audit: never lose a learning
-
-&gt; **If you adopt one thing from this whole system, make it the session audit.** Everything else only compounds if what you learn each session actually gets written down — and this is the habit that guarantees it.
-
-The failure mode every memory system has to beat: mid-session you tell Claude something worth keeping forever, the session ends, and it's gone — so next week you say it again. For example:
-
-- "Sign internal notes with just my first name."
-- "Sarah is my new manager."
-- "We're going with the smaller vendor."
-
-The **session audit** catches exactly this. Trigger it either way — type `/session-audit`, or just say *"audit this session"* (or "what did we miss?") — and Claude re-reads the whole conversation for four kinds of thing that should outlive the chat:
-
-```
-   END-OF-SESSION AUDIT — four passes
-   1. Corrections   you fixed Claude's output          → a new RULE
-   2. Preferences   "always / never / from now on"     → a RULE
-   3. Decisions     a choice made that affects work    → a FACT
-   4. New context   something newly true about you     → a FACT
-        →  Claude checks each against what's already saved,
-           proposes the exact wording · which file · why,
-           and you approve item by item.
-           Nothing is written without your yes.
-```
-
-It's deliberately narrow:
-
-- It doesn't reorganize files or clean anything up — it asks one question: *"did we learn anything worth remembering?"*
-- If the session was clean, it says so rather than inventing findings.
-- Run it after any meaty session, and the things you'd otherwise repeat next week quietly become permanent.
-
-### Add it to your Claude — the full skill
-
-This behavior ships as a small, portable **skill**. Drop it in and any Claude in your workspace can run the audit on command.
-
-- **Cowork:** save it in your skills folder as `session-audit/SKILL.md`, then run it with `/session-audit` or by saying "audit this session."
-- **Claude Code:** place it at `~/.claude/skills/session-audit/SKILL.md` (or your project's `.claude/skills/`), then trigger it with `/session-audit`.
-- It works in any workspace that has a `CLAUDE.md` and `MEMORY.md` at the root.
-
-The complete skill — copy everything between the lines into `SKILL.md`:
-
-````
+````markdown
 ---
 name: session-audit
 description: "Simple end-of-session audit that scans for uncaptured corrections, preferences, and decisions, then proposes saving them to the right workspace file. Use this skill whenever you say 'audit this session,' 'session audit,' 'what did we miss,' or 'end of session check.' Works with any Cowork workspace that has a CLAUDE.md and MEMORY.md in the root folder."
@@ -1469,142 +1440,31 @@ After you approve (all, some, or none), write the approved changes to the approp
 **Important:** Never write changes without approval. Always present findings first and wait.
 ````
 
----
+## Appendix G — Conventions &amp; reference (for Claude, ongoing)
 
-## When to use it
+**The "where does this go?" triage.**
+- "Always X" / "Never Y" / "Before X, do Y" → **behavioral rule** → CLAUDE.md (root if cross-cutting, workstation if domain-specific).
+- "Sarah's email is…" / "We chose Postgres in March" / "Q3 deadline is Oct 15" → **fact** → MEMORY.md.
+- "Here's how the Acme renewal works" / "the 5 archetypes of our newsletter" / "why we dropped the old auth" → **domain knowledge that recurs** → wiki/.
+- Unsure? Propose a home and ask.
 
-The short answer: **basically always, whenever you're working in Cowork or Claude Code with this folder open.** The Compendium isn't a separate mode you switch into — it's just the workspace Claude is already standing in, and the root files load at the start of every session.
+**Wiki page slugs** are kebab-case, descriptive, and stable (`acme-account.md`, not `a1.md`). If you rename a page, update every `[[link]]` and log the rename. Never delete a page — if it's stale, mark it deprecated in frontmatter and link to what supersedes it.
 
-The habit to build is small — each is just a "yes" to a proposal Claude makes:
+**`index.md`** groups entries by topic under `##` headings; each entry is one line: `- [[page-slug]] — one-line description.` Regenerate it after any wiki change.
 
-- Correct Claude → let the correction stick as a **rule**.
-- Make a decision → let it be **recorded**.
-- Reach a synthesis worth keeping → let it become a **page**.
+**`log.md`** is append-only. After every ingest or wiki change, add: `- YYYY-MM-DD HH:MM — &lt;what changed&gt;`.
 
-None of it is extra work. The system does the filing; you just approve where things land.
+**Cite sources.** Every factual claim in a wiki page references its source — a URL + access date, a file path in `raw/`, or a message/thread ID. If a claim has no source, it doesn't go in the wiki.
 
----
+**What good rules look like:** specific about the trigger ("when the recipient is external, always X" beats "always X"); honest about the why; conservative about scope (don't generalize a one-off into a universal rule).
 
-## Getting started — three on-ramps
+**What good wiki pages look like:** worth creating when they'll be referenced more than once, would be expensive to recreate, and capture a *judgment* (a decision, a pattern) rather than a fast-changing status (those go in MEMORY). Common types: **entity** (person, product, account, recurring meeting), **concept** (framework, pattern, decision-made-once), **source** (a distilled summary; the raw lives in `raw/`).
 
-You don't have to build this all at once, and you don't have to start from nothing.
-
-- **On-ramp 1 — From scratch.** Point Cowork at an empty folder and hand Claude this guide. It creates the scaffolding, then interviews you — your domains of work, a few key people, starter preferences, a first voice pass. Block a real half-hour; it's a conversation, not a form.
-- **On-ramp 2 — You have documents.** Drop notes, reports, or past emails into `raw/` and ask Claude to **ingest** them. It proposes wiki pages and builds your library from material you already have. Fastest way to a *useful* Compendium — it starts full, not empty.
-- **On-ramp 3 — You have a system.** Point Claude at your existing notes and ask it to map your structure into the three buckets — behavior, facts, knowledge — leaving your sources untouched in `raw/`. The Compendium becomes the layer that makes your existing notes *legible to Claude*.
-
-```
-   FROM SCRATCH          HAVE DOCUMENTS           HAVE A SYSTEM
-   Claude scaffolds      drop files in raw/,      point Claude at it;
-   the folders and       ask Claude to ingest;    it maps your notes
-   interviews you        it proposes pages        into rules / facts /
-        │                you approve              knowledge; sources
-        ▼                      ▼                  stay untouched
-   empty but tidy        full and useful fast          ▼
-        └──────────────────────┴────────▶ a living Compendium
-```
-
-Whichever ramp you take, the destination is the same: a workspace Claude reads before it acts and writes to as you go.
+**Advanced layers — don't build on day one.** Skills (named routines like `/session-audit`) and scheduled tasks (recurring automated deliverables) are worth adding only once a pattern has repeated a few times. Until then, the core — folders, the three kinds of memory, the read/write loop, voice, and the audit — is the whole system.
 
 ---
 
-## A starter kit and first prompts
-
-If you'd rather not hand-build the root files, the Cowork Toolkit this system is built on publishes ready-to-use starter templates. Drop them into your root folder and you've skipped past the scaffolding entirely. The kit includes:
-
-- **`CLAUDE.md`** — the behavioral constitution: the two-test "where does this go?" rule, starter preferences, and an empty routing map.
-- **`MEMORY.md`** — a facts template with Active Projects and Core Memory sections.
-- **`voice-principles.md`** — the voice file the extraction prompt above fills in.
-- **`session-audit.skill`** — the end-of-session capture routine, ready to install.
-
-Once the root files are in place, here are two **first moves** — each tells Claude to follow the *Creating New Workstations* instructions already in your root `CLAUDE.md`, then fills the new workstation from your real material. Same three steps for any channel — Slack, LinkedIn, a client workstation.
-
-**Spin up an Email workstation (and learn your email rules from your sent folder):**
-
-```
-Create a workstation called Email HQ following the workstation creation instructions in my root CLAUDE.md. Then connect to my Gmail and populate the Editorial Rules by analyzing my sent emails from the last 4 weeks.
-
-Step 1: Create the workstation. Follow the "Creating New Workstations" instructions in my root CLAUDE.md. Create the Email HQ folder with CLAUDE.md, MEMORY.md, and an Email HQ Resources subfolder. Set the Identity to: "You are [my name]'s email strategist and drafting partner."
-
-Step 2: Scan my sent emails and populate Editorial Rules. Search my Gmail sent folder for the last 4 weeks. Extract only email-specific patterns not already covered by my root voice principles: my default greeting, my default sign-off, how I adjust formality by recipient type (2-3 concrete observations), and any recurring conventions ("Thanks" vs. "Thank you," bullet vs. prose). Do not restate anything already in my root voice principles. Add these to the Editorial Rules section of Email HQ/CLAUDE.md.
-
-Step 3: Add the routing entry. Add a row to my root CLAUDE.md routing table: "Email HQ | ...need to draft, reply to, or review any email."
-
-When done, show me what you found and what you wrote to each file.
-```
-
-**Spin up a Personal Finances workstation (and build a spending tracker from statements you drop in):**
-
-```
-Create a workstation called Personal Finances following the workstation creation instructions in my root CLAUDE.md. Then use the credit card statements I've dropped into this folder to build me a spending tracker.
-
-Step 1: Create the workstation per the "Creating New Workstations" instructions in my root CLAUDE.md — Personal Finances folder with CLAUDE.md, MEMORY.md, and a Personal Finances Resources subfolder.
-
-Step 2: Build a master spending tracker spreadsheet in Personal Finances Resources called "Personal Spending Tracker.xlsx" with tabs for: Transactions (every transaction, each categorized with a reasonable taxonomy — Food &amp; Dining, Travel, Shopping, Subscriptions &amp; Software, Transportation, Groceries, Entertainment, Health, Utilities, Housing, Transfers, Other; flag anything unsure for manual review rather than guessing), Yearly Summary, Monthly Summary, and Category Taxonomy.
-
-Workshop the output — the first pass won't be perfect. Show me the category distribution so I can spot misclassifications. When I correct you, remember the corrected mapping so future imports get it right automatically.
-```
-
-### Where to get it
-
-- **Cowork Toolkit** — Jeff Su's free email course to set up a Claude Cowork workspace, including the downloadable starter files above: [coworkacademy.ai/toolkit](https://coworkacademy.ai/toolkit)
-- **jeffsu.org** — templates, prompts, and workflows the HQ half of this system is based on: [jeffsu.org](https://www.jeffsu.org/)
-- **Karpathy's LLM-Wiki** — the compounding knowledge-wiki pattern (the Ingest / Query / Lint half): [the original gist](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)
-
-*Starter templates and the two prompts above are from Jeff Su's Cowork Toolkit.*
-
----
-
-## Why it pays off over time
-
-The value isn't in any single session — it's in the slope. Early on it can feel like you're spending time tidying instead of working: adding a rule here, approving a page there. That's the tax, and it's front-loaded.
-
-```
-   usefulness
-      ▲
-      │                                        ______  month 6: mostly stable.
-      │                                  _____/        Claude pulls the right
-      │                            _____/              page before you ask.
-      │                      _____/  ← week 6: it clicks.
-      │                _____/
-      │          _____/
-      │    _____/
-      │ __/  ← week 1: the tax (setup effort).
-      └────────────────────────────────────────────▶  time
-```
-
-Around the six-week mark it flips. Claude starts to:
-
-- Surface a relevant page **before you think to ask**.
-- Apply a preference you'd forgotten you set.
-- Catch that a new fact contradicts an old one.
-
-The rules you wrote in month one still work in month six; the knowledge you filed in spring is still on the shelf in fall. At work, that's the difference between an assistant you re-brief every morning and one that **already knows your accounts, your people, your standards, and your voice** — and gets a little sharper every week.
-
----
-
-## A note on the advanced layers
-
-Once the core is humming — usually a couple of weeks in — there are optional layers you can add:
-
-- **Skills** — named routines you trigger by name (the session audit is one).
-- **Scheduled tasks** — routines that run on their own on a cadence, producing a recurring deliverable without you asking.
-
-Neither is worth building on day one — speculative automations tend to become shelfware. The rule of thumb: when you've done the same thing by hand **three times**, that's the moment to turn it into a skill. Until then, the core system is the whole game.
-
----
-
-## Hand this to your Claude
-
-The friendliest way to learn this system is to let Claude teach it to you against your own work. Open Cowork or Claude Code, point it at a folder, and paste in:
-
-&gt; *"Read this document top to bottom, then walk me through setting up my own Compendium. Ask me what you need — don't assume."*
-
-The system is opinionated on purpose: it will ask you "where does this go?" and "should I file this?" more than a blank chat ever would. That friction is the feature — it's what turns scattered conversations into a workspace that compounds.
-
----
-
-*This system merges two publicly documented patterns: a three-level workspace hierarchy with behavioral memory and routing (from Jeff Su's Cowork Toolkit) and an LLM-maintained knowledge wiki with Ingest / Query / Lint operations (from Andrej Karpathy's LLM-Wiki). Everything above is a plain-English walkthrough of how they fit together in daily use.*
+*Not sure why any of this is shaped the way it is? The companion explainer — "The Compendium" onboarding guide — covers the reasoning. This kit is only the build instructions.*
 </pre>
     </div>
     <p class="muted">The system is opinionated on purpose: it will ask "where does this go?" and "should I file this?" more than a blank chat ever would. That friction is the feature — it's what turns scattered conversations into a workspace that compounds.</p>
