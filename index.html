@@ -5,22 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Compendium — A Memory & Working System for Claude</title>
 <style>
+  /* Flux brand system — Clay + Petrol, Bookish (Spectral) — see brand/flux-tokens.css */
+  @import url('https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
   :root {
-    --bg: #f7f2e9;
+    --bg: #f5f0e7;
     --bg-soft: #f1eadc;
     --surface: #fffdf8;
     --surface-2: #f2ead9;
     --ink: #2c2620;
     --ink-soft: #5c5347;
-    --ink-faint: #8a7f70;
+    --ink-faint: #6e6355;
     --line: #e3d8c4;
     --line-strong: #d6c8ae;
-    --clay: #b4553a;
+    --clay: #9c4329;
     --clay-soft: #c8785e;
     --clay-wash: #f3e2d8;
+    --petrol: #1f5f63;
+    --petrol-soft: #3b7d80;
+    --petrol-wash: #dcecec;
+    --petrol-line: #bcd8d8;
+    --green: #5a7d54;
+    --green-wash: #e7eede;
     --shadow: 0 1px 2px rgba(60,45,30,.05), 0 8px 28px rgba(60,45,30,.06);
-    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --serif: "Spectral", Georgia, "Times New Roman", serif;
   }
   :root[data-theme="dark"] {
     --bg: #16120e;
@@ -29,12 +38,18 @@
     --surface-2: #262019;
     --ink: #ece3d5;
     --ink-soft: #b8ac9a;
-    --ink-faint: #8b8071;
+    --ink-faint: #968b7b;
     --line: #322a20;
     --line-strong: #43392c;
     --clay: #d98a68;
     --clay-soft: #e0a184;
     --clay-wash: #2c211a;
+    --petrol: #74b7ba;
+    --petrol-soft: #8ecacc;
+    --petrol-wash: #17302f;
+    --petrol-line: #274744;
+    --green: #9fbf94;
+    --green-wash: #23281f;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
   }
   * { box-sizing: border-box; }
@@ -53,6 +68,8 @@
   a:visited { color: var(--clay); }
   a:hover { color: var(--clay-soft); }
   code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--clay); }
+  /* Signature move: every heading in Spectral serif, never the body sans. */
+  h1, h2, h3, h4 { font-family: var(--serif); }
 
   .wrap { max-width: 820px; margin: 0 auto; padding: 0 24px; }
 
@@ -103,6 +120,10 @@
   }
   .callout .k { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--clay); display: block; margin-bottom: 6px; }
   .callout p { margin: 4px 0 0; font-size: 18px; }
+  /* petrol = disciplined second accent (verify / boundary / counter-signal) */
+  .callout.verify { background: color-mix(in srgb, var(--petrol) 15%, var(--surface)); border-color: color-mix(in srgb, var(--petrol) 38%, var(--line)); border-left: 4px solid var(--petrol); }
+  .callout.verify .k { color: var(--petrol); }
+  .chip.alt { color: var(--petrol); background: var(--petrol-wash); border-color: var(--petrol-line); }
 
   /* ---- generic card ---- */
   .card {
@@ -139,7 +160,7 @@
   .triple { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 26px 0; }
   .mcard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); position: relative; }
   .mcard .tag { font-family: var(--mono); font-size: 12px; color: var(--clay); letter-spacing: .04em; }
-  .mcard h4 { margin: 8px 0 2px; font-size: 16px; font-family: var(--mono); font-weight: 600; }
+  .mcard h4 { margin: 8px 0 2px; font-size: 17px; font-weight: 600; }
   .mcard .role { font-size: 13px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
   .mcard p { font-size: 14.5px; margin: 8px 0 0; color: var(--ink-soft); line-height: 1.6; }
   .mcard .ex { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-strong); font-size: 13px; color: var(--ink-faint); font-style: italic; }
@@ -192,6 +213,7 @@
   .doors .door { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); text-align: center; display: flex; flex-direction: column; justify-content: center; }
   .doors .door.mid { border-color: color-mix(in srgb, var(--clay) 32%, var(--line)); background: var(--clay-wash); }
   .doors .door .di { font-family: var(--mono); font-size: 11.5px; color: var(--clay); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .doors .door:not(.mid) .di { color: var(--petrol); }
   .doors .door b { font-size: 15px; }
   .doors .door p { font-size: 13.5px; margin: 6px 0 0; color: var(--ink-soft); line-height: 1.5; }
   .doors .a { display: flex; align-items: center; justify-content: center; color: var(--clay); font-size: 20px; }
@@ -271,7 +293,7 @@
   .spotlight { background: var(--clay-wash); border: 1px solid color-mix(in srgb, var(--clay) 34%, var(--line)); border-left: 4px solid var(--clay); border-radius: 12px; padding: 18px 22px; margin: 18px 0 26px; }
   .spotlight .st { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--clay); display: block; margin-bottom: 7px; }
   .spotlight p { margin: 0; font-size: 18px; line-height: 1.55; }
-  .chip { display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--clay); background: var(--clay-wash); border: 1px solid color-mix(in srgb, var(--clay) 30%, var(--line)); border-radius: 999px; padding: 3px 11px; margin-left: 12px; vertical-align: middle; font-weight: 600; }
+  .chip { display: inline-block; white-space: nowrap; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--clay); background: var(--clay-wash); border: 1px solid color-mix(in srgb, var(--clay) 30%, var(--line)); border-radius: 999px; padding: 3px 11px; margin-left: 12px; vertical-align: middle; font-weight: 600; }
 
   /* ---- skill embed ---- */
   details.skill { background: var(--surface); border: 1px solid color-mix(in srgb, var(--clay) 26%, var(--line)); border-radius: 12px; margin: 16px 0; box-shadow: var(--shadow); overflow: hidden; }
@@ -709,7 +731,7 @@ After updating the file, show me what changed so I can review it.
     </ul>
     <p class="muted">The email example in the starter kit (section 13) shows the shape. Voice-extraction prompt adapted from Jeff Su's Cowork Toolkit.</p>
 
-    <div class="callout">
+    <div class="callout verify">
       <span class="k">Worth stating plainly</span>
       <p>A good memory system is <strong>recall-first</strong>. It remembers, researches, drafts, and organizes — but you stay the decision-maker. Learning your voice saves you keystrokes; it doesn't put words in your mouth. You read and approve what goes out.</p>
     </div>
@@ -718,7 +740,7 @@ After updating the file, show me what changed so I can review it.
 
 <section>
   <div class="wrap">
-    <h2><span class="num">10</span>The session audit: never lose a learning <span class="chip">★ the core habit</span></h2>
+    <h2><span class="num">10</span>The session audit: never lose a learning <span class="chip alt">★ the core habit</span></h2>
 
     <div class="spotlight">
       <span class="st">If you adopt one thing from this whole system</span>
